@@ -2,7 +2,7 @@
 portfolio's design system (DESIGN.md).
 
 Run from the repo root after `npm run build` (the fonts come from out/_next/static/media):
-    pip install fonttools brotli
+    pip install fonttools brotli pillow
     python .github/readme/build.py
 
 Bricolage Grotesque and JetBrains Mono are subset and embedded, so the card looks
@@ -19,6 +19,7 @@ from xml.sax.saxutils import escape
 from fontTools import subset
 from fontTools.ttLib import TTFont
 from fontTools.varLib import instancer
+from PIL import Image
 
 ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 OUT = os.path.join(ROOT, ".github", "readme")
@@ -44,7 +45,7 @@ THEMES = {
         tint="rgba(13,148,136,.07)", tint_edge="rgba(13,148,136,.35)", tile_edge="rgba(10,14,20,0)",
     ),
 }
-INK = "#0A0E14"
+LOGO_BG = "#0B141D"  # background of public/assets/jlp-logo.png, so the tile blends with it
 W, H = 840, 172  # GitHub's README column on desktop, so 1 unit is about 1px
 
 
@@ -111,7 +112,11 @@ def t(x, y, text, size, fill, weight=400, mono=False, tracking=0.0, anchor="star
 # ---------- header ----------
 def header(theme):
     c = THEMES[theme]
-    mark = base64.b64encode(open(os.path.join(ROOT, "public", "assets", "jlp-mark.webp"), "rb").read()).decode()
+    # the JLP mark, cropped from the full logo (without the name under it)
+    logo = Image.open(os.path.join(ROOT, "public", "assets", "jlp-logo.png")).convert("RGB")
+    buf = io.BytesIO()
+    logo.crop((390, 225, 1150, 625)).resize((285, 150), Image.LANCZOS).save(buf, "WEBP", quality=92)
+    mark = base64.b64encode(buf.getvalue()).decode()
     defs = (
         f'<pattern id="dots" width="18" height="18" patternUnits="userSpaceOnUse">'
         f'<circle cx="1" cy="1" r="1" fill="{c["dots"]}"/></pattern>'
@@ -119,18 +124,17 @@ def header(theme):
         '<stop offset="1" stop-color="#fff"/></linearGradient>'
         f'<mask id="m"><rect width="{W}" height="{H}" fill="url(#fade)"/></mask>'
         f'<clipPath id="frame"><rect x="1" y="1" width="{W - 2}" height="{H - 2}" rx="15"/></clipPath>'
-        '<clipPath id="tile"><rect width="52" height="52" rx="12"/></clipPath>'
+        '<clipPath id="tile"><rect width="96" height="52" rx="12"/></clipPath>'
         '<filter id="glow" x="-200%" y="-200%" width="500%" height="500%"><feGaussianBlur stdDeviation="2.2" result="b"/>'
         '<feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>'
     )
     b = f'<rect x=".5" y=".5" width="{W - 1}" height="{H - 1}" rx="16" fill="{c["surface"]}" stroke="{c["edge"]}"/>'
     b += f'<rect width="{W}" height="{H}" fill="url(#dots)" mask="url(#m)" clip-path="url(#frame)"/>'
 
-    # logo tile: the mark always sits on ink, like an app icon
-    b += (f'<g transform="translate(36,40)"><g clip-path="url(#tile)"><rect width="52" height="52" fill="{INK}"/>'
-          f'<svg x="4" y="12" width="44" height="28" viewBox="310 250 930 460" preserveAspectRatio="xMidYMid meet">'
-          f'<image href="data:image/webp;base64,{mark}" width="1535" height="1024"/></svg></g>'
-          f'<rect x=".5" y=".5" width="51" height="51" rx="11.5" fill="none" stroke="{c["tile_edge"]}"/></g>')
+    # logo tile: the mark always sits on the logo's own dark background
+    b += (f'<g transform="translate(36,40)"><g clip-path="url(#tile)"><rect width="96" height="52" fill="{LOGO_BG}"/>'
+          f'<image href="data:image/webp;base64,{mark}" x="6" y="3.5" width="84" height="45"/></g>'
+          f'<rect x=".5" y=".5" width="95" height="51" rx="11.5" fill="none" stroke="{c["tile_edge"]}"/></g>')
 
     # availability pill, top right
     pw = measure(AVAILABLE, 12.5, 500) + 18 + 12
@@ -140,8 +144,8 @@ def header(theme):
     b += t(px + 21, 56.5, AVAILABLE, 12.5, c["text"], 500)
 
     # name block
-    b += t(108, 56, KICKER, 11.5, c["kicker"], 600, tracking=0.14, upper=True)
-    b += t(106, 92, NAME, 34, c["text"], 650, tracking=-0.038)
+    b += t(152, 56, KICKER, 11.5, c["kicker"], 600, tracking=0.14, upper=True)
+    b += t(150, 92, NAME, 34, c["text"], 650, tracking=-0.038)
     b += t(36, 128, TAGLINE, 16, c["muted"])
     b += t(36, 150, PLACE, 11.5, c["muted"], 400, mono=True, tracking=0.06, upper=True)
 
