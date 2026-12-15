@@ -1,14 +1,8 @@
 import type { NextConfig } from "next";
 
 const nextConfig: NextConfig = {
-  images: {
-    remotePatterns: [
-      {
-        protocol: "https",
-        hostname: "placehold.co",
-      },
-    ],
-  },
+  // Build to plain static files in out/ (no server needed).
+  output: "export",
 };
 
 export default nextConfig;

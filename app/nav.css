@@ -1,0 +1,377 @@
+/* Navigation: margin index + command palette.
+   Loaded by index.html on top of styles.css and layout.css.
+   (sidebar-layout.html keeps the previous sidebar version.) */
+
+/* ---------- Profile moves into the hero ---------- */
+.np-id {
+  display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: 1rem 1.25rem;
+  margin-bottom: clamp(2rem, 5vw, 3.5rem); padding-bottom: 1.5rem; border-bottom: 1px solid var(--line);
+}
+.np-id__photo {
+  width: 64px; height: 64px; border-radius: 50%; object-fit: cover; object-position: 50% 12%;
+  background: var(--raised); box-shadow: 0 0 0 1px var(--line-2), 0 0 0 4px var(--ink), 0 0 0 5px rgb(var(--accent-rgb) / .45);
+}
+.np-id__name { font-size: var(--fs-md); font-weight: 650; letter-spacing: -0.02em; line-height: 1.25; }
+.np-id__role { color: var(--muted); font-size: var(--fs-sm); }
+.np-id__status { display: flex; align-items: center; gap: .5rem; margin-top: .3rem; color: var(--muted); font-size: var(--fs-xs); }
+.np-id__status .pv-status__dot { margin-top: 0; }
+.np-id__actions { display: flex; gap: .5rem; }
+@container (max-width: 640px) {
+  .np-id { grid-template-columns: auto minmax(0, 1fr); }
+  .np-id__actions { grid-column: 1 / -1; }
+  .np-id__actions .btn { flex: 1; }
+}
+
+/* ---------- Desktop: the sidebar becomes a quiet margin index ---------- */
+@media (min-width: 1024px) {
+  body.np .pv-shell { display: block; }
+  body.np .pv-side {
+    position: fixed; z-index: 20; inset: 0 auto 0 0; width: 92px; height: 100dvh;
+    display: flex; flex-direction: column; align-items: center; gap: 0;
+    padding: 1.5rem 0; background: transparent; border-right: 0; overflow: visible;
+  }
+  body.np .pv-profile, body.np .pv-progress, body.np .pv-hint { display: none; }
+  body.np .pv-top { justify-content: center; }
+  body.np .pv-drawer { flex: 1; width: 100%; align-items: center; justify-content: center; gap: 0; }
+  body.np .pv-nav { margin: auto 0; }
+  body.np .pv-nav ol { gap: .15rem; }
+
+  /* each section is a tick and a number; its name appears on hover or focus */
+  body.np .pv-nav a {
+    position: relative; justify-content: center; width: 92px; min-height: 30px; padding: 0; gap: 0;
+    font-size: 0;
+  }
+  body.np .pv-nav__num { min-width: 0; font-size: .7rem; }
+  body.np .pv-nav a::before {
+    left: 14px; top: 50%; width: 10px; height: 1px; border-radius: 0;
+    background: var(--line-2); transform: translateY(-50%); transition: width .25s var(--ease), background-color .25s;
+  }
+  body.np .pv-nav a:hover::before { width: 16px; background: var(--muted); }
+  body.np .pv-nav a[aria-current]::before { width: 22px; background: var(--teal); transform: translateY(-50%); }
+  body.np .pv-nav a::after {
+    content: attr(data-label); position: absolute; left: calc(100% - 14px); top: 50%;
+    padding: .3rem .65rem; border-radius: 8px; white-space: nowrap;
+    background: var(--raised); color: var(--text); box-shadow: inset 0 0 0 1px var(--line-2), 0 10px 30px -12px #000;
+    font: 500 var(--fs-xs) var(--font);
+    opacity: 0; transform: translate(-6px, -50%); pointer-events: none;
+    transition: opacity .2s, transform .25s var(--ease);
+  }
+  body.np .pv-nav a:hover::after, body.np .pv-nav a:focus-visible::after { opacity: 1; transform: translate(0, -50%); }
+
+  body.np .pv-social { flex-direction: column; align-items: center; margin-top: 0; padding-top: .75rem; border-top: 0; }
+
+  /* content gets the full width, clear of the margin */
+  body.np .pv-main { width: min(1180px, calc(100% - 220px)); margin-inline: auto; overflow-x: visible; }
+}
+@media (min-width: 1024px) and (max-height: 640px) {
+  body.np .pv-social { display: none; }
+}
+
+/* ---------- Small screens: keep the top bar and drawer, hide the duplicate profile ---------- */
+@media (max-width: 1023px) {
+  body.np .pv-profile { display: none; }
+  body.np .np-k { display: none; }
+}
+
+/* ---------- Command palette ---------- */
+.np-k {
+  position: fixed; z-index: 30; top: 1.1rem; right: 1.25rem;
+  display: inline-flex; align-items: center; gap: .55rem; min-height: 38px; padding: 0 .55rem 0 .8rem;
+  border: 0; border-radius: 10px; cursor: pointer;
+  background: var(--ink); color: var(--muted); font: 500 var(--fs-sm) var(--font);
+  box-shadow: inset 0 0 0 1px var(--line-2);
+  transition: color .2s, box-shadow .2s;
+}
+.np-k svg { width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; }
+.np-k:hover { color: var(--text); box-shadow: inset 0 0 0 1px var(--teal); }
+
+.np-palette {
+  width: min(560px, calc(100% - 2rem)); max-height: none; margin: 14vh auto auto; padding: 0;
+  border: 0; border-radius: 14px; background: var(--raised); color: var(--text);
+  box-shadow: inset 0 0 0 1px var(--line-2), 0 40px 100px -30px #000, 0 0 0 1px rgb(var(--accent-rgb) / .15);
+  overflow: hidden;
+}
+.np-palette::backdrop { background: rgb(var(--ink-rgb) / .7); }
+.np-palette input {
+  width: 100%; min-height: 56px; padding: 0 1.1rem; border: 0; border-bottom: 1px solid var(--line);
+  background: transparent; color: var(--text); font: 400 var(--fs-md) var(--font); outline: none;
+}
+.np-palette input::placeholder { color: rgb(var(--text-rgb) / .38); }
+.np-palette__list { max-height: min(50vh, 380px); overflow-y: auto; padding: .4rem; }
+.np-palette__group { padding: .6rem .7rem .3rem; color: rgb(var(--text-rgb) / .4); font-size: var(--fs-xs); }
+.np-palette__item {
+  display: flex; align-items: center; gap: .75rem; min-height: 42px; padding: 0 .7rem;
+  border-radius: 8px; cursor: pointer; font-size: var(--fs-sm);
+}
+.np-palette__item small { margin-left: auto; color: var(--muted); font-size: var(--fs-xs); }
+.np-palette__item b { min-width: 1.5rem; color: var(--teal); font: 400 .72rem var(--mono); }
+.np-palette__item[aria-selected="true"] { background: rgb(var(--accent-rgb) / .14); color: var(--mint); }
+.np-palette__empty { padding: 1rem .7rem; color: var(--muted); font-size: var(--fs-sm); }
+.np-palette__foot { display: flex; gap: 1rem; padding: .6rem 1rem; border-top: 1px solid var(--line); color: var(--muted); font-size: var(--fs-xs); }
+.np-palette__foot span { display: inline-flex; align-items: center; gap: .3rem; }
+
+@media (prefers-reduced-motion: no-preference) {
+  .np-palette[open] { animation: np-in .18s var(--ease); }
+}
+@keyframes np-in { from { opacity: 0; transform: translateY(-6px) scale(.98); } }
+
+
+/* ---------- Hero arrangement on wide screens ----------
+   Row 1: profile strip across the full width.
+   Row 2: headline beside the JLP mark.
+   Row 3: summary and achievements across the full width. */
+@media (min-width: 1500px) {
+  body.np .pv-hero { row-gap: 0; }
+  body.np .pv-hero > .np-id { grid-column: 1 / -1; grid-row: 1; }
+  body.np .pv-hero > h1 { grid-column: 1; grid-row: 2; max-width: 16ch; align-self: center; }
+  body.np .pv-hero > .pv-hero__mark { grid-column: 2; grid-row: 2; align-self: center; }
+  body.np .pv-hero > .pv-hero__row { grid-column: 1 / -1; grid-row: 3; max-width: none; }
+}
+/* the profile strip reads on one line: photo, name block, buttons on the right */
+body.np .np-id__text { min-width: 0; }
+body.np .np-id__actions { justify-self: end; }
+
+/* ---------- Swap: JLP logo in the profile strip, portrait beside the headline ---------- */
+.np-id__photo--logo { object-fit: cover; object-position: 50% 48%; background: #02060b; }
+
+body.np .np-portrait {
+  position: relative; aspect-ratio: 4 / 5; overflow: hidden; border-radius: 18px;
+  background: var(--canvas); box-shadow: inset 0 0 0 1px var(--line);
+  -webkit-mask-image: none; mask-image: none;
+}
+body.np .np-portrait::before { display: none; }
+body.np .np-portrait .halftone { position: absolute; inset: 0; }
+body.np .np-portrait img {
+  position: absolute; left: 50%; bottom: 0; top: auto; width: 88%; height: auto; max-width: none;
+  transform: translateX(-50%); mix-blend-mode: normal;
+  -webkit-mask-image: linear-gradient(to bottom, #000 80%, transparent); mask-image: linear-gradient(to bottom, #000 80%, transparent);
+}
+
+/* the logo is in the hero now, so the margin index starts with the section numbers */
+@media (min-width: 1024px) {
+  body.np .pv-top { display: none; }
+}
+
+/* picture only: no frame, background, border or dots */
+body.np .np-portrait { aspect-ratio: auto; overflow: visible; border-radius: 0; background: none; box-shadow: none; }
+body.np .np-portrait img {
+  position: static; display: block; width: 100%; max-width: 420px; margin-inline: auto;
+  transform: none; -webkit-mask-image: none; mask-image: none;
+}
+
+/* ---------- Margin index with section names ----------
+   Every section name shows, muted; the active one is bright with a teal tick. */
+@media (min-width: 1024px) {
+  body.np .pv-side { width: 168px; align-items: stretch; padding-left: 1.25rem; }
+  body.np .pv-drawer { align-items: flex-start; }
+  body.np .pv-nav a {
+    width: auto; justify-content: flex-start; gap: .7rem; min-height: 30px; padding-left: 1.85rem;
+    font-size: var(--fs-xs); font-weight: 500; color: rgb(var(--text-rgb) / .38);
+    transition: color .25s;
+  }
+  body.np .pv-nav a::before { left: 0; }
+  body.np .pv-nav a::after { content: none; }
+  body.np .pv-nav__num { color: rgb(var(--text-rgb) / .25); }
+  body.np .pv-nav a:hover { color: var(--muted); }
+  body.np .pv-nav a[aria-current] { color: var(--text); }
+  body.np .pv-nav a[aria-current] .pv-nav__num { color: var(--teal); }
+  body.np .pv-social { align-items: flex-start; padding-left: 1.4rem; }
+  /* keep content clear of the wider margin */
+  body.np .pv-main { width: min(1180px, calc(100% - 360px)); }
+}
+@media (min-width: 1024px) and (max-width: 1279px) {
+  body.np .pv-main { width: calc(100% - 200px); margin-left: 184px; margin-right: 16px; }
+}
+
+/* ---------- Hero on small screens ---------- */
+@container (max-width: 640px) {
+  /* buttons share the full row instead of hugging the right edge */
+  body.np .np-id__actions { justify-self: stretch; }
+  body.np .np-id__actions .btn { flex: 1 1 0; min-height: 44px; white-space: nowrap; }
+  body.np .np-id { gap: .9rem 1rem; padding-bottom: 1.25rem; margin-bottom: 2rem; }
+}
+@container (max-width: 380px) {
+  body.np .np-id__photo { width: 56px; height: 56px; }
+}
+
+/* ---------- Portrait beside the headline at every width ----------
+   Below 1500px the hero becomes: profile strip, then headline + portrait
+   (portrait bottom-aligned with the last line), then summary and stats.
+   1500px and up keeps the wide arrangement defined above. */
+@media (max-width: 1499px) {
+  body.np .pv-hero {
+    display: grid; grid-template-columns: minmax(0, 1fr) clamp(108px, 30%, 320px);
+    column-gap: clamp(.75rem, 3vw, 2.5rem); align-items: end;
+  }
+  body.np .pv-hero > * { grid-column: 1 / -1; }
+  body.np .pv-hero > .np-id { grid-row: 1; }
+  body.np .pv-hero > h1 { grid-column: 1; grid-row: 2; max-width: none; }
+  body.np .pv-hero > .pv-hero__mark { display: block; grid-column: 2; grid-row: 2; align-self: end; }
+  body.np .pv-hero > .pv-hero__row { grid-row: 3; }
+  body.np .np-portrait img { width: 100%; max-width: none; }
+}
+@container (max-width: 640px) {
+  /* narrower headline column on phones */
+  body.np .pv-hero > h1 { font-size: clamp(1.75rem, 9cqw, 2.6rem); line-height: 1.02; }
+}
+/* headline and portrait share a vertical centre at every width */
+body.np .pv-hero > h1, body.np .pv-hero > .pv-hero__mark { align-self: center; }
+
+/* =========================================================
+   Hero, layout A: one reading column on the left, the portrait
+   anchoring the right, achievements as a full-width bar below.
+   ========================================================= */
+body.np .pv-hero.hx { display: block; padding-bottom: clamp(2.5rem, 5vw, 3.5rem); }
+.hx__grid {
+  display: grid; grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr);
+  gap: clamp(2rem, 4vw, 4rem); align-items: end;
+}
+.hx__copy { padding-bottom: clamp(1.75rem, 4vw, 3rem); }
+
+.hx__id { display: flex; align-items: center; gap: .8rem; margin-bottom: clamp(1.5rem, 3vw, 2.25rem); }
+.hx__logo {
+  width: 44px; height: 44px; flex: none; border-radius: 50%;
+  object-fit: cover; object-position: 50% 48%; background: #02060b;
+  box-shadow: 0 0 0 1px var(--line-2);
+}
+.hx__name { font-size: var(--fs-base); font-weight: 650; letter-spacing: -0.015em; line-height: 1.3; }
+.hx__status { display: flex; align-items: center; gap: .5rem; color: var(--muted); font-size: var(--fs-xs); }
+.hx__status .pv-status__dot { margin-top: 0; }
+
+body.np .pv-hero.hx h1 { max-width: 14ch; margin: 0; }
+.hx__sub { max-width: 46ch; margin-top: 1.4rem; }
+.hx__actions { display: flex; flex-wrap: wrap; gap: .6rem; margin-top: 2rem; }
+.hx__actions .btn { min-height: 46px; padding-inline: 1.35rem; }
+
+/* portrait stands on the achievements bar */
+.hx__portrait { margin: 0; align-self: end; }
+.hx__portrait img {
+  display: block; width: 100%; max-width: 440px; height: auto; margin-left: auto;
+  -webkit-mask-image: linear-gradient(to bottom, #000 88%, transparent); mask-image: linear-gradient(to bottom, #000 88%, transparent);
+}
+
+.hx__stats { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); border-top: 1px solid var(--line); }
+.hx__stats li { display: grid; gap: .35rem; align-content: start; padding: 1.25rem 1.25rem 0 0; }
+.hx__stats li + li { padding-left: 1.5rem; border-left: 1px solid var(--line); }
+.hx__stats strong { color: var(--mint); font-size: clamp(1.6rem, 2.6vw, 2.1rem); font-weight: 650; letter-spacing: -0.03em; line-height: 1; font-variant-numeric: tabular-nums; }
+.hx__stats span { color: var(--muted); font-size: var(--fs-sm); line-height: 1.45; }
+
+/* narrower content area: smaller portrait */
+@container (max-width: 760px) {
+  .hx__grid { grid-template-columns: minmax(0, 1.6fr) minmax(0, 1fr); }
+}
+/* phones: name, headline, summary, buttons, portrait, then the stats as a list */
+@container (max-width: 600px) {
+  .hx__grid { grid-template-columns: 1fr; gap: 0; }
+  .hx__copy { padding-bottom: 1.5rem; }
+  .hx__portrait img { max-width: 300px; margin-inline: auto; }
+  .hx__actions .btn { flex: 1; }
+  .hx__stats { grid-template-columns: 1fr; }
+  .hx__stats li, .hx__stats li + li {
+    grid-template-columns: 4rem 1fr; align-items: baseline; gap: 1rem;
+    padding: .85rem 0; border-left: 0; border-bottom: 1px solid var(--line);
+  }
+}
+
+/* =========================================================
+   Hero, centred portrait: the photo stands in the middle,
+   the headline and buttons sit bottom-left, availability,
+   location and summary sit bottom-right.
+   ========================================================= */
+body.np .pv-hero.hc { display: block; padding-top: clamp(1rem, 3vh, 2rem); padding-bottom: clamp(2.5rem, 5vw, 3.5rem); }
+.hc__stage {
+  position: relative; isolation: isolate;
+  display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); align-items: end; gap: 2rem;
+  min-height: min(78vh, 760px); padding-bottom: 2rem;
+}
+/* soft teal light behind the portrait */
+.hc__stage::before {
+  content: ""; position: absolute; z-index: -2; left: 50%; bottom: 8%; width: 60%; aspect-ratio: 1;
+  transform: translateX(-50%); border-radius: 50%;
+  background: radial-gradient(closest-side, rgb(var(--accent-rgb) / .16), transparent);
+}
+.hc__portrait {
+  position: absolute; z-index: -1; left: 50%; bottom: 0; height: 100%; margin: 0;
+  transform: translateX(-50%); pointer-events: none;
+}
+.hc__portrait img {
+  display: block; height: 100%; width: auto; max-width: none;
+  -webkit-mask-image: linear-gradient(to bottom, #000 72%, transparent 98%); mask-image: linear-gradient(to bottom, #000 72%, transparent 98%);
+}
+
+.hc__left { align-self: end; }
+.hc__hello { display: flex; align-items: center; gap: .65rem; margin-bottom: 1rem; color: var(--muted); font-size: var(--fs-sm); }
+.hc__hello .hx__logo { width: 34px; height: 34px; }
+body.np .pv-hero.hc h1 {
+  max-width: 11ch; margin: 0; font-size: clamp(2.4rem, 4vw, 4rem); line-height: 1;
+  text-shadow: 0 2px 30px rgb(var(--ink-rgb) / .8);
+}
+.hc__left .hx__actions { margin-top: 1.75rem; }
+
+.hc__right { justify-self: end; max-width: 330px; text-align: right; }
+.hc__meta { display: flex; justify-content: flex-end; gap: 1.75rem; padding-bottom: 1rem; margin-bottom: 1rem; border-bottom: 1px solid var(--line); }
+.hc__meta div { text-align: left; }
+.hc__meta dt { color: var(--muted); font-size: var(--fs-xs); }
+.hc__meta dd { display: flex; align-items: center; gap: .45rem; margin-top: .15rem; font-size: var(--fs-sm); font-weight: 500; }
+.hc__meta .pv-status__dot { margin-top: 0; }
+.hc__sub { color: var(--muted); font-size: var(--fs-sm); line-height: 1.65; text-shadow: 0 2px 20px rgb(var(--ink-rgb) / .9); }
+.hc__sub b { color: var(--text); font-weight: 500; }
+
+/* narrower content: stack under the portrait */
+@container (max-width: 860px) {
+  .hc__stage { display: block; min-height: 0; padding-bottom: 1.5rem; }
+  .hc__stage::before { top: 0; bottom: auto; width: 80%; }
+  .hc__portrait { position: relative; left: auto; transform: none; height: auto; margin: 0 auto 1.25rem; width: min(320px, 70%); }
+  .hc__portrait img { width: 100%; height: auto; }
+  body.np .pv-hero.hc h1 { max-width: 14ch; }
+  .hc__right { max-width: none; margin-top: 2rem; text-align: left; }
+  .hc__meta { justify-content: flex-start; }
+}
+@container (max-width: 600px) {
+  .hc__left .hx__actions .btn { flex: 1; }
+}
+
+/* ---------- Hero spacing fix: keep the headline clear of the portrait ----------
+   Text gets the left 42%, the portrait shifts slightly right of centre,
+   and the headline is sized to sit in four lines inside its column. */
+@container (min-width: 861px) {
+  .hc__stage { grid-template-columns: minmax(0, 42%) minmax(0, 1fr); }
+  .hc__portrait { left: 66%; }
+  .hc__stage::before { left: 66%; }
+  .hc__left { position: relative; z-index: 1; padding-right: 1rem; }
+}
+/* the portrait fills the full hero height again, standing taller than the text */
+@container (min-width: 861px) {
+  .hc__stage { min-height: min(80vh, 780px); grid-template-columns: minmax(0, 46%) minmax(0, 1fr); }
+  .hc__portrait { left: 68%; }
+  .hc__stage::before { left: 68%; }
+}
+
+/* =========================================================
+   Hero: your name is the headline. It runs huge across the top,
+   behind the centred portrait; the statement sits bottom-left.
+   ========================================================= */
+body.np .pv-hero.hc h1.hc__name {
+  position: absolute; z-index: -2; left: 0; right: 0; top: 4%;
+  max-width: none; margin: 0; text-align: center; white-space: nowrap;
+  font-size: 14.5cqi; font-weight: 700; letter-spacing: -0.045em; line-height: .9;
+  text-transform: uppercase; text-shadow: none;
+  background: linear-gradient(180deg, rgb(var(--text-rgb) / .9), rgb(var(--text-rgb) / .14));
+  -webkit-background-clip: text; background-clip: text; color: transparent;
+}
+.hc__tagline {
+  max-width: 17ch; color: var(--text);
+  font-size: clamp(1.35rem, 2.1vw, 1.75rem); font-weight: 600; letter-spacing: -0.025em; line-height: 1.2;
+  text-shadow: 0 2px 24px rgb(var(--ink-rgb) / .9);
+}
+@container (min-width: 861px) {
+  .hc__stage { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); padding-top: 13cqi; }
+  .hc__portrait { left: 50%; }
+  .hc__stage::before { left: 50%; }
+  .hc__left .hx__actions { margin-top: 1.5rem; }
+}
+/* narrow screens: name on top, portrait tucked up behind it, text below */
+@container (max-width: 860px) {
+  body.np .pv-hero.hc h1.hc__name { position: relative; top: auto; font-size: 15.5cqi; }
+  .hc__portrait { margin-top: -7cqi; }
+}

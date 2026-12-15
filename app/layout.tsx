@@ -1,37 +1,52 @@
-import type { Metadata } from "next";
-import { Orbitron, Outfit } from "next/font/google";
-import "./globals.css";
+import type { Metadata, Viewport } from "next";
+import { Bricolage_Grotesque, JetBrains_Mono } from "next/font/google";
+// Same order as the static site: later files override earlier ones.
+import "./styles.css";
+import "./layout.css";
+import "./nav.css";
 
-const orbitron = Orbitron({
+// styles.css builds --font and --mono from these two variables.
+const bricolage = Bricolage_Grotesque({
   subsets: ["latin"],
-  weight: ["500", "700", "800"],
-  variable: "--font-heading",
+  axes: ["opsz"],
+  variable: "--font-bricolage",
+  display: "swap",
 });
 
-const outfit = Outfit({
+const jetbrains = JetBrains_Mono({
   subsets: ["latin"],
-  weight: ["400", "500", "600", "700", "800"],
-  variable: "--font-sans",
+  weight: "400",
+  variable: "--font-jetbrains",
+  display: "swap",
 });
 
 export const metadata: Metadata = {
-  title: "Jerwin Louise Peria - BS ITSM Student",
+  title: "Jerwin Peria | Full-Stack Developer, Web Apps and Automation",
   description:
-    "Personal profile and portfolio of Jerwin Louise Peria, a passionate BS ITSM student",
-  icons: {
-    icon: "/jerwin-icon.png",
-    apple: "/jerwin-icon.png",
+    "Full-stack developer who builds tested, secure web applications, with AI and automation where they help. Cum Laude IT graduate experienced in Next.js, FastAPI and Playwright.",
+  openGraph: {
+    title: "Jerwin Peria | AI Automation Specialist",
+    description:
+      "I build automation tools, integrate AI, and improve business processes through tested, secure software.",
+    type: "website",
   },
+  icons: { icon: { url: "/assets/favicon.svg", type: "image/svg+xml" } },
 };
 
-export default function RootLayout({
-  children,
-}: Readonly<{ children: React.ReactNode }>) {
+export const viewport: Viewport = {
+  width: "device-width",
+  initialScale: 1,
+  themeColor: "#0A0E14",
+};
+
+export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
-    <html lang="en">
-      <body className={`${orbitron.variable} ${outfit.variable} antialiased`}>
-        {children}
-      </body>
+    // the inline script adds "js" before React hydrates, as on the static site
+    <html lang="en" className={`${bricolage.variable} ${jetbrains.variable}`} suppressHydrationWarning>
+      <head>
+        <script dangerouslySetInnerHTML={{ __html: 'document.documentElement.classList.add("js");' }} />
+      </head>
+      <body className="pv np">{children}</body>
     </html>
   );
 }
