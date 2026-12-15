@@ -169,7 +169,6 @@ export default function Sidebar() {
               </a>
             </li>
             <li>
-              {/* TODO: replace with your LinkedIn profile URL (set in data/site.ts) */}
               <a href={site.linkedin} target="_blank" rel="noopener" aria-label="LinkedIn" title="LinkedIn">
                 <svg viewBox="0 0 24 24" aria-hidden="true">
                   <path d="M16 8a6 6 0 0 1 6 6v7h-4v-7a2 2 0 0 0-4 0v7h-4v-7a6 6 0 0 1 6-6z" />

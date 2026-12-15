@@ -11,8 +11,7 @@ export const site = {
   email: "jerwinperiait@gmail.com",
   phone: { href: "tel:+639930614298", label: "+63 993 061 4298" },
   github: { href: "https://github.com/jerwinIT", label: "github.com/jerwinIT" },
-  // TODO: replace with your LinkedIn profile URL (placeholder, as on the static site)
-  linkedin: "https://www.linkedin.com/",
+  linkedin: "https://www.linkedin.com/in/jerwinperia/",
   resume: "/assets/Jerwin_Peria_Resume.pdf",
   portrait: {
     src: "/assets/jerwin.png",
