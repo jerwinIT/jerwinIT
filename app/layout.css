@@ -1,0 +1,737 @@
+/* Site layout: sticky profile column + one scrolling page.
+   Colours, type and components come from styles.css; this file only adds the frame. */
+
+@media (prefers-reduced-motion: no-preference) { html { scroll-behavior: smooth; } }
+
+.pv-shell {
+  display: grid;
+  grid-template-columns: clamp(330px, 29vw, 400px) minmax(0, 1fr);
+  min-height: 100dvh;
+}
+
+/* ---------- Profile column ---------- */
+.pv-side {
+  position: sticky; top: 0; height: 100dvh; overflow-y: auto;
+  display: flex; flex-direction: column;
+  /* spacing scales with window height so everything fits without scrolling */
+  gap: clamp(.85rem, 2.6vh, 1.75rem);
+  padding: clamp(1.1rem, 3vh, 2rem) 2rem clamp(1rem, 2.6vh, 1.75rem) 2.25rem;
+  scrollbar-width: none;
+  border-right: 1px solid var(--line);
+  background: var(--ink);
+}
+.pv-side::-webkit-scrollbar { display: none; }
+.pv-brand { display: flex; width: fit-content; }
+.pv-side .profile .portrait { height: clamp(120px, 21vh, 210px); margin-top: 0; }
+.pv-side .profile > * + * { margin-top: clamp(.7rem, 1.6vh, 1.1rem); }
+.pv-side .profile > .profile__meta,
+.pv-side .profile > .profile__actions { margin-top: clamp(.6rem, 1.3vh, .9rem); }
+
+/* Short windows: tighten further, then drop the duplicate links */
+@media (min-width: 1024px) and (max-height: 720px) {
+  .pv-side .profile__actions .btn { min-height: 40px; }
+  .pv-side .profile__name { font-size: 1.2rem; }
+}
+@media (min-width: 1024px) and (max-height: 640px) {
+  .pv-side .profile .portrait { height: 104px; }
+}
+
+/* ---------- Scrolling column ---------- */
+.pv-main {
+  container-type: inline-size;
+  width: min(880px, 100%);
+  margin-inline: auto;
+  padding: 0 clamp(1.5rem, 4.5vw, 4.5rem);
+}
+.pv-sec { padding-block: clamp(3.5rem, 6vw, 4.75rem); scroll-margin-top: 1rem; }
+.pv-sec + .pv-sec { border-top: 1px solid var(--line); }
+.pv-head { margin-bottom: 1.75rem; }
+.pv-h2 { font-size: clamp(1.6rem, 2.6vw, 2rem); font-weight: 650; letter-spacing: -0.03em; line-height: 1.1; }
+.pv-intro { max-width: 60ch; margin-top: .6rem; color: var(--muted); font-size: var(--fs-md); line-height: 1.6; }
+
+/* Overview */
+.pv-hero { padding-top: clamp(4rem, 12vh, 7.5rem); padding-bottom: clamp(2.75rem, 5vw, 3.75rem); }
+.pv-hero h1 { max-width: 17ch; font-size: clamp(2.3rem, 4.4vw, 3.5rem); font-weight: 650; letter-spacing: -0.038em; line-height: 1.04; text-wrap: balance; }
+.pv-hero__sub { max-width: 54ch; margin-top: 1.25rem; color: var(--muted); font-size: var(--fs-md); line-height: 1.65; }
+.pv-wins { margin-top: 2.5rem; max-width: 760px; border-bottom: 0; padding-bottom: 0; }
+.pv-wins strong { font-size: 2rem; }
+.pv-wins span { font-size: var(--fs-sm); }
+
+/* JLP logo beside the headline on wide screens.
+   The frame crops the artwork to the monogram and ring; "lighten" plus a soft
+   radial mask let the logo's near-black backdrop disappear into the page. */
+.pv-hero__mark { display: none; }
+.pv-hero__mark {
+  position: relative; aspect-ratio: 1130 / 540; overflow: hidden;
+  -webkit-mask-image: radial-gradient(50% 50% at 50% 50%, #000 78%, transparent 100%);
+          mask-image: radial-gradient(50% 50% at 50% 50%, #000 78%, transparent 100%);
+}
+.pv-hero__mark::before {
+  content: ""; position: absolute; inset: 14% 18%; border-radius: 50%;
+  background: radial-gradient(closest-side, rgb(var(--accent-rgb) / .22), transparent);
+  filter: blur(24px);
+}
+.pv-hero__mark img {
+  position: absolute; max-width: none; width: 135.8%; height: auto; left: -17.7%; top: -37%;
+  mix-blend-mode: lighten;
+}
+
+
+/* Project type tags */
+.pv-tags { display: flex; flex-wrap: wrap; gap: .35rem; margin-bottom: .5rem; }
+.pv-tags span { padding: .05rem .5rem; border-radius: 6px; background: rgb(var(--accent-rgb) / .1); color: var(--mint); font-size: var(--fs-xs); font-weight: 500; }
+.pv-plist .plist__body h3 { font-size: var(--fs-lg); }
+
+/* ---------- How I build: the one node-editor moment ---------- */
+.pv-canvas {
+  container-type: inline-size;
+  padding: 2rem 1.5rem 1.5rem; border-radius: 16px;
+  background-color: var(--canvas);
+  background-image: radial-gradient(circle, rgb(var(--text-rgb) / .07) 1px, transparent 1.3px);
+  background-size: 20px 20px;
+  box-shadow: inset 0 0 0 1px var(--line);
+}
+.pv-flow {
+  position: relative;
+  display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); grid-auto-rows: auto;
+  column-gap: 26px; row-gap: 40px;
+}
+.pv-flow__edges { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; pointer-events: none; }
+.pv-flow .edge--optional { stroke-dasharray: 4 5; }
+.pv-flow .edge--optional.is-active { animation: none; }
+
+.pv-node {
+  grid-column: var(--c); grid-row: 1;
+  width: 100%; min-height: 0; flex-direction: column; align-items: flex-start; gap: .6rem;
+  padding: .85rem .8rem; border: 0; color: var(--text); font: inherit; text-align: left;
+}
+.pv-node--branch { grid-row: 2; box-shadow: none; outline: 1px dashed var(--line-2); outline-offset: -1px; background: rgb(var(--accent-rgb) / .05); }
+.pv-node[aria-pressed="true"] {
+  box-shadow: inset 0 0 0 1px var(--teal), 0 0 0 3px rgb(var(--accent-rgb) / .18), 0 0 28px -4px rgb(var(--accent-rgb) / .45);
+  outline-color: transparent;
+}
+.pv-node .node__sub { line-height: 1.35; }
+
+.pv-step { margin-top: 1.75rem; padding-top: 1.25rem; border-top: 1px solid var(--line); min-height: 5.5rem; }
+.pv-step__title { font-weight: 600; font-size: var(--fs-md); }
+.pv-step__text { margin-top: .3rem; max-width: 62ch; color: var(--muted); font-size: var(--fs-sm); }
+
+@container (max-width: 620px) {
+  .pv-flow { grid-template-columns: 1fr; row-gap: 22px; }
+  .pv-node, .pv-node--branch { grid-column: 1; grid-row: auto; flex-direction: row; align-items: center; }
+  .pv-node--branch { margin-left: 2.25rem; width: calc(100% - 2.25rem); }
+}
+
+/* ---------- Skills and contact ---------- */
+.pv-two { display: grid; grid-template-columns: 1fr; gap: 2rem; }
+@container (min-width: 700px) {
+  .pv-two { grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr); align-items: start; }
+}
+.pv-two .faq { margin-top: 1.5rem; }
+
+/* Case-study placeholders */
+.pv-shot-empty .screen__body { display: grid; place-items: center; min-height: 220px; color: var(--muted); text-align: center; background-image: repeating-linear-gradient(135deg, transparent 0 14px, rgb(var(--text-rgb) / .025) 14px 15px); }
+
+.pv-foot { padding: 2rem 0 3rem; border-top: 1px solid var(--line); color: var(--muted); font-size: var(--fs-xs); }
+
+/* ---------- Wide screens: section title on the left, content on the right ---------- */
+@media (min-width: 1500px) {
+  .pv-main { width: min(1320px, 100%); overflow-x: clip; }
+  .pv-hero h1 { font-size: clamp(3rem, 2.85vw, 3.6rem); }
+  .pv-hero {
+    display: grid; grid-template-columns: minmax(0, 1fr) clamp(300px, 24vw, 460px);
+    column-gap: clamp(1.5rem, 3vw, 3rem); align-items: center;
+  }
+  .pv-hero > * { grid-column: 1; }
+  /* the logo bleeds into the page gutter so it can read big */
+  .pv-hero > .pv-hero__mark {
+    display: block; grid-column: 2; grid-row: 1 / span 3; align-self: center;
+    margin-right: calc(-1 * clamp(1.5rem, 4.5vw, 4.5rem));
+    margin-left: -3vw;
+  }
+  .pv-sec:not(.pv-hero) {
+    display: grid; grid-template-columns: 14rem minmax(0, 1fr);
+    column-gap: clamp(3rem, 4.5vw, 5.5rem); align-items: start;
+  }
+  .pv-sec:not(.pv-hero) > * { grid-column: 2; max-width: 800px; }
+  .pv-sec:not(.pv-hero) > .pv-head {
+    grid-column: 1; grid-row: 1 / span 8;
+    position: sticky; top: 2.5rem; margin-bottom: 0;
+  }
+  .pv-head .pv-intro { font-size: var(--fs-sm); }
+}
+
+/* ---------- Tablet and phone: one column, sticky section bar ---------- */
+@media (max-width: 1023px) {
+  html { scroll-padding-top: 64px; }
+  .pv-shell { display: block; }
+  .pv-side { display: contents; }
+  .pv-profile { width: min(640px, 100% - 2.5rem); margin: 1.25rem auto 0; }
+  .pv-side .profile .portrait { height: 230px; }
+  .pv-links { display: none; }
+
+  .pv-main { width: min(640px, 100%); margin-inline: auto; padding: 0 1.25rem; }
+  .pv-sec { scroll-margin-top: 64px; }
+  .pv-hero { padding-top: 2.5rem; }
+}
+@media (max-width: 480px) {
+  .pv-side .profile .portrait { height: 210px; }
+  .pv-wins strong { font-size: 1.45rem; }
+  .pv-wins span { font-size: var(--fs-xs); }
+  .pv-wins { grid-template-columns: 1fr 1.2fr 1.2fr; }
+}
+
+/* =========================================================
+   Editorial pass
+   Technical editorial x product engineering: big tight type, an uneven
+   hero, real diagrams and code where they explain something, and only
+   interactions that do a job (copy a link, copy the email, pick a step).
+   ========================================================= */
+
+/* Surfaces: the profile column is its own plane */
+.pv-side { background: #111827; }
+.pv-side .portrait { background: var(--ink); }
+.portrait__status { background: var(--ink); backdrop-filter: none; -webkit-backdrop-filter: none; }
+
+/* Rhythm */
+.pv-sec { padding-block: clamp(4rem, 8vw, 6.25rem); }
+.pv-head { margin-bottom: 2.25rem; }
+.pv-h2 {
+  font-size: clamp(2rem, 3.4vw, 2.75rem); letter-spacing: -0.042em; line-height: 1.02;
+}
+
+/* "#" beside each heading copies a link to that section */
+.pv-anchor {
+  display: inline-grid; place-items: center; min-width: 28px; min-height: 28px; margin-left: .3em;
+  vertical-align: .35em; border-radius: 6px; color: var(--teal); text-decoration: none;
+  font: 400 .5em/1 var(--mono); letter-spacing: 0;
+  opacity: 0; transition: opacity .2s, color .2s, background-color .2s;
+}
+.pv-head:hover .pv-anchor, .pv-anchor:focus-visible { opacity: 1; }
+.pv-anchor:hover { color: var(--mint); background: rgb(var(--accent-rgb) / .1); }
+.pv-anchor.is-done { opacity: 1; color: var(--mint); }
+.pv-anchor.is-done::after { content: "copied"; margin-left: .4em; font-size: .8em; color: var(--muted); }
+@media (hover: none) { .pv-anchor { opacity: .55; } }
+
+/* ---------- Hero: oversized headline, then an uneven split ---------- */
+.pv-hero h1 {
+  max-width: 12ch;
+  font-size: clamp(2.8rem, 6.2vw, 5.25rem); letter-spacing: -0.048em; line-height: .98;
+}
+.pv-hero__row {
+  display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr); gap: 2rem 3rem;
+  margin-top: 2.75rem; padding-top: 1.75rem; border-top: 1px solid var(--line);
+  align-items: start;
+}
+.pv-hero__row .pv-hero__sub { margin-top: 0; max-width: 46ch; }
+.pv-spec li {
+  display: grid; grid-template-columns: 4.25rem minmax(0, 1fr); align-items: baseline; gap: 1rem;
+  padding: .75rem 0; border-bottom: 1px solid var(--line);
+}
+.pv-spec li:first-child { padding-top: 0; }
+.pv-spec strong { color: var(--mint); font-size: 1.75rem; font-weight: 650; letter-spacing: -0.03em; line-height: 1; font-variant-numeric: tabular-nums; }
+.pv-spec span { color: var(--muted); font-size: var(--fs-sm); line-height: 1.45; }
+@container (max-width: 620px) {
+  .pv-hero__row { grid-template-columns: 1fr; margin-top: 2rem; }
+}
+
+/* ---------- Why hire me ---------- */
+.pv-sec .elist h3 { font-size: 1.3rem; letter-spacing: -0.02em; }
+
+/* ---------- Projects: one featured build, two rows ---------- */
+.plist__item--feature .arch { grid-column: 2; }
+.plist__item--feature .arch { margin-top: .75rem; }
+.pv-plist .plist__item--feature h3 { font-size: clamp(1.6rem, 2.4vw, 2rem); letter-spacing: -0.035em; line-height: 1.1; }
+
+/* Architecture diagram (shared with the case study modal) */
+.arch {
+  margin: 0; padding: 1rem 1rem .9rem; border-radius: 12px;
+  background-color: var(--canvas);
+  background-image:
+    linear-gradient(rgb(var(--text-rgb) / .035) 1px, transparent 1px),
+    linear-gradient(90deg, rgb(var(--text-rgb) / .035) 1px, transparent 1px);
+  background-size: 20px 20px;
+  box-shadow: inset 0 0 0 1px var(--line);
+}
+.arch svg { display: block; width: 100%; height: auto; overflow: visible; }
+.arch text { font-family: var(--mono); font-size: 11px; fill: var(--text); text-anchor: middle; }
+.arch .arch__l, .arch .arch__s { text-anchor: start; }
+.arch .arch__l { font-size: 12px; }
+.arch .arch__s { fill: var(--muted); font-size: 10.5px; }
+.arch__node rect { fill: var(--raised); stroke: var(--line-2); stroke-width: 1; }
+.arch__node--key > rect:first-child { stroke: var(--teal); }
+.arch__node .arch__mod { fill: rgb(var(--accent-rgb) / .2); stroke: rgb(var(--accent-rgb) / .55); }
+.arch__node--test rect { fill: var(--ink); }
+.arch__edges path { fill: none; stroke: var(--teal); stroke-width: 1.5; }
+.arch__edges .arch__test { stroke: rgb(var(--accent-rgb) / .75); stroke-dasharray: 4 4; }
+.arch__lane { fill: none; stroke: var(--line-2); stroke-dasharray: 3 5; }
+.arch .arch__lane-label { text-anchor: start; fill: var(--muted); font-size: 10px; }
+.arch figcaption { margin-top: .7rem; color: var(--muted); font-size: var(--fs-xs); line-height: 1.5; }
+@media (prefers-reduced-motion: no-preference) {
+  /* the test lines run while you look at the featured project */
+  .plist__item--feature:hover .arch__test { animation: arch-run 1s linear infinite; }
+}
+@keyframes arch-run { to { stroke-dashoffset: -8; } }
+
+/* ---------- How I build: step text beside a code example ---------- */
+.pv-node.node--end { background: var(--raised); }
+.pv-step { display: grid; gap: 1.25rem; min-height: 0; }
+@container (min-width: 1000px) {
+  .pv-step { grid-template-columns: minmax(0, .7fr) minmax(0, 1.3fr); gap: 1.75rem; align-items: start; }
+}
+.pv-snippet pre { min-height: 8.5rem; }
+
+/* Code blocks with line numbers */
+.code figcaption { display: flex; justify-content: space-between; gap: 1rem; }
+.code__note { color: rgb(var(--text-rgb) / .35); }
+.code--lines code { display: block; counter-reset: ln; }
+.code--lines .ln { position: relative; display: block; padding-left: 2.4rem; white-space: pre-wrap; }
+.code--lines .ln::before {
+  counter-increment: ln; content: counter(ln);
+  position: absolute; left: 0; width: 1.5rem; text-align: right;
+  color: rgb(var(--text-rgb) / .22);
+}
+.code .c { color: #6E7A88; }
+
+/* ---------- Contact: a closing statement ---------- */
+#contact .pv-h2 { font-size: clamp(2.3rem, 4.6vw, 3.6rem); max-width: 14ch; }
+.pv-mail { display: flex; flex-wrap: wrap; align-items: center; gap: .75rem 1.25rem; margin: 0 0 2.75rem; }
+.pv-mail__link {
+  color: var(--text); font-size: clamp(1.45rem, 3.2vw, 2.4rem); font-weight: 600; letter-spacing: -0.035em;
+  text-decoration: underline; text-decoration-color: var(--teal); text-decoration-thickness: 2px; text-underline-offset: .2em;
+  overflow-wrap: anywhere; transition: color .2s;
+}
+.pv-mail__link:hover { color: var(--mint); }
+.pv-mail__copy {
+  min-height: 36px; padding: 0 .9rem; border: 0; border-radius: 999px; cursor: pointer;
+  background: transparent; color: var(--muted); font: 500 var(--fs-sm) var(--font);
+  box-shadow: inset 0 0 0 1px var(--line-2); transition: color .2s, box-shadow .2s;
+}
+.pv-mail__copy:hover { color: var(--text); }
+.pv-mail__copy.is-done { color: var(--mint); box-shadow: inset 0 0 0 1px var(--teal); }
+
+/* ---------- Wide screens ---------- */
+@media (min-width: 1500px) {
+  .pv-hero h1 { font-size: clamp(3.6rem, 3.9vw, 4.75rem); }
+  .pv-hero > .pv-hero__mark { grid-row: 1; }
+  .pv-hero > .pv-hero__row { grid-column: 1 / -1; max-width: 1000px; }
+  .pv-sec:not(.pv-hero) { grid-template-columns: 17rem minmax(0, 1fr); }
+  /* the closing section runs full width instead of the two-column split */
+  #contact.pv-sec { display: block; }
+  #contact .pv-head { position: static; }
+  #contact > * { max-width: none; }
+}
+
+/* ---------- Tablet and phone ---------- */
+@media (max-width: 1023px) {
+}
+@media (max-width: 480px) {
+  .pv-spec strong { font-size: 1.45rem; }
+  .pv-spec li { grid-template-columns: 3.5rem minmax(0, 1fr); }
+}
+
+/* skills.json reads best at full width, with education underneath */
+#skills .pv-two { grid-template-columns: minmax(0, 1fr); }
+
+/* Small screens: keep the diagram legible and let it scroll inside its frame */
+@container (max-width: 600px) {
+  .plist__item--feature .arch { grid-column: 1 / -1; }
+  .arch { overflow-x: auto; overscroll-behavior-x: contain; }
+  .arch svg { min-width: 500px; }
+  .arch figcaption { position: sticky; left: 0; max-width: calc(100cqw - 2rem); }
+}
+@container (max-width: 600px) {
+  .code--lines pre { overflow-x: auto; }
+  .code--lines .ln { white-space: pre; }
+}
+
+/* =========================================================
+   Command panel: the sidebar
+   Brand row, profile with availability, numbered section nav with a
+   progress counter, and icon links. Below 1024px the brand row becomes
+   a sticky top bar and the nav + links open as a drawer.
+   ========================================================= */
+.pv-top { display: flex; align-items: center; justify-content: space-between; gap: .75rem; }
+.pv-top__where, .pv-menu { display: none; }
+
+/* Availability */
+.pv-status { display: flex; align-items: flex-start; gap: .65rem; }
+.pv-status__dot {
+  flex: none; width: 8px; height: 8px; margin-top: .42em; border-radius: 50%;
+  background: var(--teal); box-shadow: 0 0 0 3px rgb(var(--accent-rgb) / .18);
+}
+.pv-status b { display: block; color: var(--text); font-size: var(--fs-sm); font-weight: 600; line-height: 1.35; }
+.pv-status span span, .pv-status > span:last-child { color: var(--muted); font-size: var(--fs-xs); }
+
+/* Nav + links share the remaining height; links sit at the bottom */
+.pv-drawer { display: flex; flex-direction: column; flex: 1; min-height: 0; gap: clamp(.85rem, 2.4vh, 1.5rem); }
+
+/* Section progress */
+.pv-progress {
+  display: flex; align-items: center; gap: .85rem; margin-bottom: clamp(.35rem, 1vh, .7rem);
+  color: var(--muted); font: 400 var(--fs-xs) var(--mono); font-variant-numeric: tabular-nums;
+}
+.pv-progress [data-count] { color: var(--text); }
+.pv-progress__track { position: relative; flex: 1; height: 1px; background: var(--line-2); overflow: hidden; }
+.pv-progress__fill {
+  position: absolute; inset: 0; background: var(--teal);
+  transform-origin: left; transform: scaleX(var(--p, 0));
+}
+
+/* Numbered sections */
+.pv-nav ol { display: grid; }
+.pv-nav a {
+  position: relative; display: flex; align-items: center; gap: .95rem;
+  min-height: clamp(28px, 4vh, 36px); padding-left: .95rem;
+  color: var(--muted); font-size: var(--fs-sm); font-weight: 500; text-decoration: none;
+  transition: color .2s;
+}
+.pv-nav a::before {
+  content: ""; position: absolute; left: 0; top: 50%; width: 2px; height: 1.1em; border-radius: 2px;
+  background: var(--teal); transform: translateY(-50%) scaleY(0); transition: transform .25s var(--ease);
+}
+.pv-nav__num { min-width: 1.35rem; color: rgb(var(--text-rgb) / .3); font: 400 .72rem var(--mono); font-variant-numeric: tabular-nums; transition: color .2s; }
+.pv-nav a:hover { color: var(--text); }
+.pv-nav a:hover .pv-nav__num { color: var(--muted); }
+.pv-nav a[aria-current] { color: var(--text); }
+.pv-nav a[aria-current]::before { transform: translateY(-50%) scaleY(1); }
+.pv-nav a[aria-current] .pv-nav__num { color: var(--teal); }
+
+/* Icon links */
+.pv-social { display: flex; gap: .25rem; margin-top: auto; padding-top: clamp(.6rem, 1.6vh, 1rem); border-top: 1px solid var(--line); }
+.pv-social a {
+  display: grid; place-items: center; width: 40px; height: 40px; border-radius: 10px;
+  color: var(--muted); transition: color .2s, background-color .2s;
+}
+.pv-social a:hover { color: var(--mint); background: rgb(var(--accent-rgb) / .08); }
+.pv-social svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+
+@media (prefers-reduced-motion: no-preference) {
+  .pv-progress__fill { transition: transform .15s linear; }
+}
+
+/* ---------- Small screens: sticky top bar + drawer ---------- */
+@media (max-width: 1023px) {
+  html { scroll-padding-top: 64px; }
+  .pv-top {
+    position: sticky; top: 0; z-index: 30; height: 56px;
+    padding: 0 .75rem 0 1.25rem; background: var(--ink); border-bottom: 1px solid var(--line);
+  }
+  .pv-top__where {
+    display: flex; align-items: baseline; margin-left: auto; min-width: 0;
+    color: var(--muted); font: 400 var(--fs-xs) var(--mono); font-variant-numeric: tabular-nums;
+  }
+  .pv-top__where .pv-count { color: var(--mint); }
+  .pv-top__label {
+    margin-left: .6rem; overflow: hidden; white-space: nowrap; text-overflow: ellipsis;
+    color: var(--text); font: 500 var(--fs-sm) var(--font);
+  }
+  .pv-menu {
+    display: inline-flex; align-items: center; gap: .55rem; flex: none; min-height: 40px; padding: 0 .9rem;
+    border: 0; border-radius: 999px; background: transparent; color: var(--text); cursor: pointer;
+    font: 500 var(--fs-sm) var(--font); box-shadow: inset 0 0 0 1px var(--line-2);
+  }
+  .pv-menu__bars { position: relative; width: 14px; height: 10px; }
+  .pv-menu__bars i { position: absolute; left: 0; width: 100%; height: 1.5px; border-radius: 2px; background: currentColor; transition: transform .25s var(--ease), top .25s var(--ease); }
+  .pv-menu__bars i:first-child { top: 1px; }
+  .pv-menu__bars i:last-child { top: 7.5px; }
+  .pv-menu[aria-expanded="true"] .pv-menu__bars i:first-child { top: 4.25px; transform: rotate(45deg); }
+  .pv-menu[aria-expanded="true"] .pv-menu__bars i:last-child { top: 4.25px; transform: rotate(-45deg); }
+
+  /* the drawer opens under the top bar, so the Close button stays in reach */
+  .pv-drawer {
+    position: fixed; z-index: 50; top: 56px; right: 0; bottom: 0; flex: none;
+    width: min(340px, 88vw); padding: 1.5rem 1.25rem 1.25rem; overflow-y: auto;
+    background: #111827; border-left: 1px solid var(--line);
+    transform: translateX(100%); visibility: hidden;
+    transition: transform .3s var(--ease), visibility 0s linear .3s;
+  }
+  .pv-drawer.is-open { transform: none; visibility: visible; transition: transform .3s var(--ease), visibility 0s; }
+  .pv-drawer .pv-nav a { min-height: 48px; font-size: var(--fs-base); }
+  .pv-scrim {
+    position: fixed; inset: 56px 0 0 0; z-index: 40; border: 0; padding: 0;
+    background: rgb(var(--ink-rgb) / .65); cursor: pointer;
+  }
+  .pv-profile { margin-top: 1.5rem; }
+}
+@media (max-width: 1023px) and (prefers-reduced-motion: reduce) {
+  .pv-drawer, .pv-drawer.is-open { transition: none; }
+}
+@media (max-width: 360px) {
+  .pv-top__label { display: none; }
+}
+
+/* Shorter laptop screens: keep the whole panel in view */
+@media (min-width: 1024px) and (max-height: 800px) {
+  .pv-side .profile .portrait { height: 17vh; }
+  .pv-drawer { gap: .7rem; }
+  .pv-side .profile > .pv-status { margin-top: .6rem; }
+}
+@media (max-width: 1023px) {
+  /* the top bar offset comes from scroll-padding-top alone */
+  .pv-sec { scroll-margin-top: 0; }
+}
+
+/* =========================================================
+   Why hire me: statement heading, then four numbered strengths
+   ========================================================= */
+.pv-kicker {
+  margin-bottom: .75rem; color: var(--mint);
+  font-size: var(--fs-xs); font-weight: 600; letter-spacing: .14em; text-transform: uppercase;
+}
+.pv-why .pv-h2 { max-width: 20ch; font-size: clamp(2rem, 3.6vw, 3rem); }
+.pv-why .pv-intro { max-width: 52ch; }
+
+.why { display: grid; border-top: 1px solid var(--line); }
+.why li { display: grid; align-content: start; gap: .6rem; padding: 1.75rem 0; border-bottom: 1px solid var(--line); }
+.why__label {
+  color: var(--muted); font: 500 var(--fs-xs) var(--mono);
+  letter-spacing: .08em; text-transform: uppercase;
+}
+.why__num { color: var(--teal); }
+.why h3 { font-size: 1.375rem; font-weight: 600; letter-spacing: -0.022em; line-height: 1.25; }
+.why__text { max-width: 58ch; color: var(--muted); font-size: var(--fs-sm); line-height: 1.7; }
+
+/* Two columns once there is room: a 2 x 2 grid of strengths */
+@container (min-width: 720px) {
+  .why { grid-template-columns: 1fr 1fr; column-gap: 3rem; }
+}
+
+/* Wide screens: the statement heading spans the full width */
+@media (min-width: 1500px) {
+  #why.pv-sec { display: block; }
+  #why .pv-head { position: static; margin-bottom: 2.5rem; }
+  #why > * { max-width: none; }
+}
+
+/* =========================================================
+   Scroll stories: Why hire me (pinned reveal) and Experience
+   (staggered reveal, timeline progress, active role).
+   Hidden starting states only apply once site.js sets data-anim,
+   so without JS or with reduced motion everything is visible.
+   ========================================================= */
+
+/* ---------- Why hire me ---------- */
+.why { position: relative; }
+.why[data-anim] li > * {
+  opacity: .14; transform: translateY(14px);
+  transition: opacity .6s var(--ease), transform .6s var(--ease);
+}
+.why[data-anim] li > *:nth-child(2) { transition-delay: .06s; }
+.why[data-anim] li > *:nth-child(3) { transition-delay: .12s; }
+.why[data-anim] li.is-in > * { opacity: 1; transform: none; }
+/* side-by-side items in the fallback reveal arrive one after the other */
+.why[data-anim] li:nth-child(even) > * { transition-delay: calc(var(--d, 0s) + .08s); }
+
+.why .why__num { transition: color .3s, text-shadow .3s; }
+.why li.is-current .why__num { color: var(--mint); text-shadow: 0 0 12px rgb(var(--accent-rgb) / .55); }
+
+/* the top rule of the grid fills in teal as the story progresses */
+.why::before {
+  content: ""; position: absolute; left: 0; right: 0; top: -1px; height: 1px;
+  background: var(--teal); transform-origin: left; transform: scaleX(var(--why-p, 0));
+  opacity: 0; transition: opacity .3s;
+}
+.pv-why[data-pin] .why::before { opacity: 1; }
+.pv-why[data-pin] .is-pinned { position: sticky; top: var(--why-top, 2rem); }
+
+/* ---------- Experience ---------- */
+.timeline { position: relative; }
+.tl-progress {
+  position: absolute; z-index: 0; left: 5px; width: 2px;
+  top: var(--tl-top, 0px); height: var(--tl-h, 0px); pointer-events: none;
+}
+.tl-progress i {
+  display: block; height: 100%; border-radius: 2px;
+  background: linear-gradient(180deg, rgb(var(--accent-rgb) / .55), var(--teal));
+  box-shadow: 0 0 10px rgb(var(--accent-rgb) / .4);
+}
+@container (min-width: 500px) {
+  .tl-progress { left: calc(9.5rem + 1.25rem + 5px); }
+}
+.timeline[data-live] .tl::before { background: var(--line-2); }
+.timeline[data-live] .tl:last-child::before { background: linear-gradient(180deg, var(--line-2), transparent); }
+
+/* nodes: hollow until the line reaches them, glowing for the role in focus */
+.timeline[data-live] .tl::after {
+  background: var(--ink); box-shadow: inset 0 0 0 2px rgb(var(--accent-rgb) / .5);
+  transition: background-color .35s, box-shadow .35s;
+}
+.timeline[data-live] .tl.is-reached::after { background: var(--teal); box-shadow: 0 0 0 3px rgb(var(--accent-rgb) / .14); }
+.timeline[data-live] .tl.is-active::after {
+  background: var(--teal);
+  box-shadow: 0 0 0 4px rgb(var(--accent-rgb) / .2), 0 0 16px rgb(var(--accent-rgb) / .65);
+}
+.timeline[data-live] .tl__role, .timeline[data-live] .tl__company { transition: color .35s; }
+.timeline[data-live] .tl.is-active .tl__role { color: var(--mint); }
+
+/* staggered reveal of each role's details */
+.timeline[data-anim] [data-r] {
+  opacity: .28; transform: translateY(10px);
+  transition: opacity .6s var(--ease), transform .6s var(--ease);
+  transition-delay: calc(var(--i, 0) * 70ms);
+}
+.timeline[data-anim] .tl.is-in [data-r] { opacity: 1; transform: none; }
+
+/* ---------- Experience: summary, stat and expandable details ---------- */
+.tl__stat { display: flex; align-items: baseline; gap: .65rem; margin-top: .55rem; }
+.tl__stat strong {
+  flex: none; color: var(--mint); font-size: 1.6rem; font-weight: 650;
+  letter-spacing: -0.03em; line-height: 1; font-variant-numeric: tabular-nums;
+}
+.tl__stat > span { color: var(--muted); font-size: var(--fs-sm); line-height: 1.45; }
+
+.tl__toggle {
+  display: inline-flex; align-items: center; gap: .45rem; min-height: 32px; margin-top: .55rem; padding: 0;
+  border: 0; background: none; cursor: pointer; color: var(--text); font: 500 var(--fs-sm) var(--font);
+  text-decoration: underline; text-decoration-color: rgb(var(--accent-rgb) / .55); text-underline-offset: .3em;
+  transition: color .2s, text-decoration-color .2s;
+}
+.tl__toggle::after {
+  content: "+"; color: var(--teal); font-size: 1.05rem; line-height: 1; text-decoration: none;
+  transition: transform .3s var(--ease);
+}
+.tl__toggle:hover { color: var(--mint); text-decoration-color: var(--mint); }
+.tl.is-open .tl__toggle::after { transform: rotate(45deg); }
+
+/* collapsed details only once JS is running; without JS everything is open */
+.timeline[data-live] .tl__more { display: grid; grid-template-rows: 0fr; transition: grid-template-rows .45s var(--ease); }
+.timeline[data-live] .tl__more-inner { min-height: 0; overflow: hidden; visibility: hidden; transition: visibility 0s linear .45s; }
+.timeline[data-live] .tl.is-open .tl__more { grid-template-rows: 1fr; }
+.timeline[data-live] .tl.is-open .tl__more-inner { visibility: visible; transition: none; }
+.timeline[data-live] .tl.is-open .tl__points { padding-top: .35rem; }
+.timeline[data-live] .tl.is-open::after {
+  background: var(--teal);
+  box-shadow: 0 0 0 4px rgb(var(--accent-rgb) / .2), 0 0 16px rgb(var(--accent-rgb) / .65);
+}
+
+/* ---------- How I build: scroll through the steps ---------- */
+.pv-step__count { margin-bottom: .4rem; color: var(--muted); font: 400 var(--fs-xs) var(--mono); font-variant-numeric: tabular-nums; }
+.pv-step__count span { color: var(--mint); }
+#build[data-pin] .pv-canvas.is-pinned { position: sticky; top: var(--build-top, 2rem); }
+/* thin bar under the canvas border that fills as you move through the steps */
+#build[data-pin] .pv-canvas { position: relative; }
+#build[data-pin] .pv-canvas::after {
+  content: ""; position: absolute; left: 16px; right: 16px; bottom: 0; height: 1px;
+  background: var(--teal); transform-origin: left; transform: scaleX(var(--build-p, 0));
+}
+
+/* =========================================================
+   Projects: Problem / Fix / Result strip and hover preview
+   ========================================================= */
+.pfr { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: .9rem; margin-top: .9rem; padding-top: .85rem; border-top: 1px dashed var(--line-2); }
+.pfr div { position: relative; }
+.pfr div + div::before {
+  content: ""; position: absolute; left: -.62rem; top: .25rem; width: 5px; height: 5px;
+  border: solid var(--teal); border-width: 1px 1px 0 0; transform: rotate(45deg);
+}
+.pfr dt { color: var(--teal); font: 500 .7rem var(--mono); letter-spacing: .08em; text-transform: uppercase; }
+.pfr dd { margin-top: .25rem; color: var(--muted); font-size: var(--fs-xs); line-height: 1.5; }
+.pfr div:last-child dd { color: var(--text); }
+@container (max-width: 560px) {
+  .pfr { grid-template-columns: 1fr; gap: .6rem; }
+  .pfr div + div::before { display: none; }
+}
+
+.pv-plist { position: relative; }
+.plist-peek {
+  position: absolute; right: 0; z-index: 3; width: min(360px, 44%);
+  pointer-events: none; opacity: 0; transform: translateY(8px) scale(.98);
+  transition: opacity .25s var(--ease), transform .3s var(--ease), top .35s var(--ease);
+}
+.plist-peek.is-on { opacity: 1; transform: none; }
+.plist-peek .screen { box-shadow: inset 0 0 0 1px var(--line-2), 0 30px 60px -30px #000, 0 0 40px -20px rgb(var(--accent-rgb) / .5); }
+.plist-peek .screen__body { font-size: var(--fs-xs); }
+/* leave room on the right of rows that can show a preview */
+.pv-plist[data-peek] .plist__item[data-peek-row] .plist__body { max-width: 54%; }
+@media (prefers-reduced-motion: reduce) { .plist-peek { transition: opacity .01s; transform: none; } }
+
+/* =========================================================
+   Skills: proof behind each tool
+   ========================================================= */
+.code .s.has-proof {
+  cursor: help; border-radius: 3px; outline: none;
+  text-decoration: underline dotted rgb(var(--accent-rgb) / .6); text-underline-offset: 3px;
+  transition: background-color .2s, color .2s;
+}
+.code .s.has-proof:hover, .code .s.has-proof:focus-visible, .code .s.has-proof.is-on {
+  background: rgb(var(--accent-rgb) / .18); color: var(--mint);
+}
+.code .s.has-proof:focus-visible { box-shadow: 0 0 0 1px var(--mint); }
+.skill-proof {
+  display: flex; gap: .6rem; align-items: baseline; min-height: 2.9rem; margin: 0;
+  padding: .7rem .95rem; border-top: 1px solid var(--line);
+  color: var(--muted); font-size: var(--fs-sm); line-height: 1.5;
+}
+.skill-proof b { flex: none; color: var(--mint); font: 500 var(--fs-xs) var(--mono); }
+
+/* =========================================================
+   Nav extras: section hints, keyboard shortcuts, local time
+   ========================================================= */
+.pv-hint {
+  min-height: 1.2rem; margin-top: .55rem; padding-left: .95rem;
+  color: rgb(var(--text-rgb) / .42); font-size: var(--fs-xs); line-height: 1.4;
+}
+.pv-hint [data-hint-text] { display: inline-block; transition: opacity .2s, transform .2s var(--ease); }
+.pv-hint.is-hint { color: var(--muted); }
+.pv-hint.is-swap [data-hint-text] { opacity: 0; transform: translateY(3px); }
+/* no hover on touch screens; no room on short laptop screens */
+@media (hover: none), (max-width: 1023px), (max-height: 800px) { .pv-hint { display: none; } }
+
+.pv-clock { color: var(--muted); }
+.pv-clock time { font-variant-numeric: tabular-nums; }
+
+.pv-keys {
+  position: fixed; left: 2.25rem; bottom: 1.5rem; z-index: 60; width: 270px;
+  padding: 1rem 1.1rem; border-radius: 12px; background: var(--raised);
+  box-shadow: inset 0 0 0 1px var(--line-2), 0 24px 60px -20px #000;
+}
+.pv-keys[hidden] { display: none; }
+.pv-keys__title { margin-bottom: .6rem; font-size: var(--fs-sm); font-weight: 600; }
+.pv-keys dl { display: grid; gap: .45rem; }
+.pv-keys dl div { display: grid; grid-template-columns: 4.5rem 1fr; align-items: center; gap: .75rem; font-size: var(--fs-xs); }
+.pv-keys dd { color: var(--muted); }
+kbd {
+  display: inline-grid; place-items: center; min-width: 1.5rem; height: 1.5rem; padding: 0 .35rem;
+  border-radius: 5px; background: var(--ink); color: var(--text);
+  box-shadow: inset 0 0 0 1px var(--line-2), inset 0 -2px 0 rgb(var(--text-rgb) / .08);
+  font: 400 .72rem var(--mono);
+}
+@media (max-width: 1023px) { .pv-keys { left: 1rem; right: 1rem; width: auto; } }
+
+/* ---------- How I build on small screens: accordion ---------- */
+.pv-canvas.is-accordion { padding: 1.25rem 1rem 1rem; }
+.is-accordion .pv-flow__edges { display: none; }
+.is-accordion .pv-flow { display: flex; flex-direction: column; gap: .5rem; }
+/* one teal-tinted rail through all the steps */
+.is-accordion .pv-flow::before {
+  content: ""; position: absolute; left: 30px; top: 24px; bottom: 24px; width: 1px;
+  background: linear-gradient(180deg, rgb(var(--accent-rgb) / .6), var(--line-2));
+}
+.is-accordion .pv-node { position: relative; z-index: 1; width: 100%; }
+.is-accordion .pv-node .node__text { margin-right: auto; }
+.is-accordion .pv-node::after {
+  content: ""; flex: none; width: 7px; height: 7px; margin-left: .5rem;
+  border: solid var(--muted); border-width: 0 1.5px 1.5px 0; transform: rotate(-45deg);
+  transition: transform .25s var(--ease), border-color .25s;
+}
+.is-accordion .pv-node[aria-expanded="true"]::after { transform: rotate(45deg); border-color: var(--teal); }
+
+/* details open directly under the tapped step */
+.is-accordion .pv-step {
+  display: grid; gap: 1rem; margin: -.15rem 0 .35rem 1.85rem; padding: 1rem 0 .75rem 1rem;
+  border-top: 0; border-left: 2px solid var(--teal);
+}
+.is-accordion.is-collapsed .pv-step { display: none; }
+.is-accordion .pv-node--branch + .pv-step { margin-left: 4.1rem; border-left-style: dashed; }
+/* hint that long code lines continue to the right */
+.is-accordion .pv-snippet pre {
+  -webkit-mask-image: linear-gradient(90deg, #000 90%, transparent); mask-image: linear-gradient(90deg, #000 90%, transparent);
+}
+@media (prefers-reduced-motion: no-preference) {
+  .is-accordion .pv-step { animation: acc-in .3s var(--ease); }
+}
+@keyframes acc-in { from { opacity: 0; transform: translateY(-4px); } }
+/* tablets get the same compact rows as phones */
+.is-accordion .pv-node { flex-direction: row; align-items: center; grid-column: auto; grid-row: auto; }
+.is-accordion .pv-node--branch { margin-left: 2.25rem; width: calc(100% - 2.25rem); }
