@@ -2,7 +2,7 @@
 
 import { useCallback, useEffect, useRef, useState } from "react";
 import { flushSync } from "react-dom";
-import { projects, type CaseSection, type Project } from "@/data/projects";
+import { projects, screens, type CaseSection, type Project } from "@/data/projects";
 import { afterAnimation, pad2 } from "@/lib/dom";
 import { setProjectOpener } from "@/lib/projectModal";
 import ArchDiagram from "@/components/ArchDiagram";
@@ -55,6 +55,35 @@ function Section({ section }: { section: CaseSection }) {
               <li key={s.term}>
                 <b>{s.term}</b>
                 <span>{s.text}</span>
+              </li>
+            ))}
+          </ol>
+        </section>
+      );
+    case "tools":
+      return (
+        <section className="pm-sec">
+          <h3>{section.heading}</h3>
+          <ol className="pm-tools">
+            {section.tools.map((t, n) => (
+              <li key={t.name} className={t.tall ? "pm-tool pm-tool--tall" : "pm-tool"}>
+                <div className="pm-tool__text">
+                  <p className="pm-tool__meta">
+                    <span>{pad2(n + 1)}</span>
+                    {t.surface}
+                  </p>
+                  <h4>{t.name}</h4>
+                  <p>{t.text}</p>
+                  <ul>
+                    {t.points.map((pt) => (
+                      <li key={pt}>{pt}</li>
+                    ))}
+                  </ul>
+                  <a className="pm-tool__full" href={screens[t.shot].src} target="_blank" rel="noopener noreferrer">
+                    Full screenshot<span aria-hidden="true"> ↗</span>
+                  </a>
+                </div>
+                <ProjectScreen id={t.shot} />
               </li>
             ))}
           </ol>

@@ -2,6 +2,7 @@
    Screens are real screenshots, listed in `screens` below and referenced by key. */
 
 const shotBase = "https://raw.githubusercontent.com/jerwinIT/assetflow/main/docs/screenshots/";
+const extBase = "https://raw.githubusercontent.com/jerwinIT/seo-chrome-extensions/main/preview-images/portfolio/";
 
 /** Screenshots shown in the project rows and case studies. */
 export const screens = {
@@ -30,6 +31,31 @@ export const screens = {
     src: shotBase + "06-assistant-proposal.png",
     alt: "The AI assistant proposing one change for the user to confirm or cancel.",
   },
+  "ext-backlink": {
+    label: "Backlink Checker",
+    src: extBase + "backlink-checker.png",
+    alt: "Backlink Checker results: HTTP status, found or not found, anchor text, rel and visibility for ten pages.",
+  },
+  "ext-bulk-search": {
+    label: "Bulk Domain Search",
+    src: extBase + "bulk-domain-search.png",
+    alt: "Bulk Domain Search popup with 48 domains, root search mode, batch size 10 and progress bars per search mode.",
+  },
+  "ext-domain-audit": {
+    label: "Domain Audit",
+    src: extBase + "domain-audit.png",
+    alt: "Domain Audit comparing a master list with three registrar lists, showing 5 domains missing from the master list.",
+  },
+  "ext-gmb": {
+    label: "GMB Ratings Scraper",
+    src: extBase + "gmb-ratings-scraper.png",
+    alt: "GMB Ratings Scraper side panel mid-run: 31 of 120 links processed, with rating and review count per place.",
+  },
+  "ext-index": {
+    label: "Index Checker",
+    src: extBase + "index-checker.png",
+    alt: "Index Checker side panel with Airtable field mapping and results: indexed page count, name search rank and sync status.",
+  },
 } as const;
 
 export type ScreenKey = keyof typeof screens;
@@ -37,11 +63,24 @@ export type ScreenKey = keyof typeof screens;
 export type Term = { term: string; text: string };
 export type Link = { label: string; href: string };
 
+/** one tool in a toolkit case study */
+export type Tool = {
+  name: string;
+  /** where it runs in Chrome: "Side panel", "Popup", "Full tab" */
+  surface: string;
+  text: string;
+  points: string[];
+  shot: ScreenKey;
+  /** tall side-panel screenshots are cropped from the top */
+  tall?: boolean;
+};
+
 export type CaseSection =
   | { kind: "architecture"; heading: string }
   | { kind: "stack"; heading: string; items: Term[] }
   | { kind: "screens"; heading: string; shots: ScreenKey[]; note?: string }
-  | { kind: "workflow"; heading: string; steps: Term[] };
+  | { kind: "workflow"; heading: string; steps: Term[] }
+  | { kind: "tools"; heading: string; tools: Tool[] };
 
 export type Project = {
   title: string;
@@ -69,7 +108,7 @@ export type Project = {
 
 export const projectsIntro = {
   title: "Projects",
-  intro: "Full-stack applications I've designed, built and shipped end to end.",
+  intro: "Full-stack applications and internal automation tools I've designed, built and shipped end to end.",
 };
 
 export const archCaption =
@@ -142,6 +181,130 @@ export const projects: Project[] = [
             { term: "Claude Haiku", text: "Plain-English assistant with daily caps" },
             { term: "Vitest and Playwright", text: "Unit, database and end-to-end tests" },
             { term: "GitHub Actions and Vercel", text: "CI on every PR, production deploys from main" },
+          ],
+        },
+      ],
+    },
+  },
+  {
+    title: "SEO Ops Toolkit",
+    short: "SEO Ops Toolkit",
+    tags: ["Automation", "Chrome extensions", "Internal tools"],
+    summary:
+      "Five Chrome extensions that turn repetitive SEO and domain checks into batch runs: backlinks, Google searches, index counts, Maps ratings and registrar audits.",
+    meta: "JavaScript, Chrome Manifest V3, Airtable API",
+    problem: "Hundreds of domains and links checked by hand, one tab at a time",
+    fix: "Batch runners that open pages, read the result and export CSV or write to Airtable",
+    result: "Lists of hundreds run unattended; a 500-link ratings run takes about two hours",
+    links: [{ label: "Source", href: "https://github.com/jerwinIT/seo-chrome-extensions" }],
+    caseStudy: {
+      pitch:
+        "Internal tools I built at SerpNames to automate the browser work behind link building and domain management. Each one takes a list, works through it in the browser, and hands back a clean result.",
+      hero: "ext-backlink",
+      overview:
+        "Five Manifest V3 extensions in plain JavaScript, with no build step and no external libraries. Everything runs in the browser; Airtable is the only outside service, and only for the tools that sync with it.",
+      problem:
+        "The team checked backlinks, Google results, indexed page counts and Maps ratings by opening each page and copying values into Airtable. Slow, easy to get wrong, and impossible to repeat every week.",
+      solution:
+        "Paste or import a list, press Start, and the tool works through it in batches with delays, retries and saved progress, then exports a CSV or writes the results straight back to Airtable.",
+      sections: [
+        {
+          kind: "tools",
+          heading: "The tools",
+          tools: [
+            {
+              name: "Backlink Checker",
+              surface: "Full tab",
+              text: "Checks a list of pages that should link to a site, and reports whether the link is really there.",
+              points: [
+                "HTTP status, redirects and timeouts per page",
+                "Anchor text, rel (dofollow, nofollow, sponsored) and whether the link is visible",
+                "Export to CSV",
+              ],
+              shot: "ext-backlink",
+            },
+            {
+              name: "Index Checker",
+              surface: "Side panel",
+              text: "Runs a site: search per domain for its indexed page count, plus an optional name search for rank and ranking page.",
+              points: [
+                "Maps results to Airtable columns and writes back after each search",
+                "Random delay between searches; waits if Google shows a CAPTCHA",
+                "Retry failed domains without rerunning the rest",
+              ],
+              shot: "ext-index",
+              tall: true,
+            },
+            {
+              name: "GMB Ratings Scraper",
+              surface: "Side panel",
+              text: "Reads the star rating and review count from a list of Google Maps links exported from Airtable.",
+              points: [
+                "Queue with random delays, retries, pause and resume",
+                "Progress survives closing Chrome",
+                "Results and failures exported as CSV ready for Airtable import",
+              ],
+              shot: "ext-gmb",
+              tall: true,
+            },
+            {
+              name: "Bulk Domain Search",
+              surface: "Popup",
+              text: "Works through a long domain list on Google in batches of 5 to 20 tabs, in name, root or site: mode.",
+              points: [
+                "Progress tracked per search mode and saved between sessions",
+                "Highlights the domain on each results page",
+                "Stops on its own when Google shows a CAPTCHA",
+              ],
+              shot: "ext-bulk-search",
+              tall: true,
+            },
+            {
+              name: "Domain Audit",
+              surface: "Full tab",
+              text: "Compares the Airtable master list with each registrar account and shows which domains are missing.",
+              points: [
+                "Cleans URLs, www. and paths before matching",
+                "Per-registrar summary with missing domains to copy or download",
+                "Flags duplicates and lines it can't read",
+              ],
+              shot: "ext-domain-audit",
+              tall: true,
+            },
+          ],
+        },
+        {
+          kind: "workflow",
+          heading: "How a run works",
+          steps: [
+            { term: "Load", text: "Paste a list or import an Airtable CSV" },
+            { term: "Queue", text: "Background worker saves progress to storage" },
+            { term: "Visit", text: "Open each page in a tab, with delays" },
+            { term: "Read", text: "Content script extracts the values" },
+            { term: "Deliver", text: "Export CSV or write back to Airtable" },
+          ],
+        },
+        {
+          kind: "stack",
+          heading: "Engineering decisions",
+          items: [
+            { term: "Report, don't guess", text: "When a page layout changes or a value is missing, the row is marked failed with a reason instead of filled with a guess" },
+            { term: "Polite by default", text: "Random delays, small batches and a stop on CAPTCHA keep runs from getting blocked" },
+            { term: "Resumable runs", text: "The queue lives in chrome.storage, so a closed panel or browser restart picks up where it left off" },
+            { term: "No build step", text: "Plain JavaScript anyone on the team can read, edit and reload from chrome://extensions" },
+            { term: "Airtable as the source", text: "Tools read from and write to the same base the team already works in" },
+            { term: "Least access", text: "Each extension asks only for the hosts and permissions its job needs" },
+          ],
+        },
+        {
+          kind: "stack",
+          heading: "Tech stack",
+          items: [
+            { term: "Chrome Manifest V3", text: "Service workers, content scripts, side panel and popup" },
+            { term: "chrome.tabs and chrome.scripting", text: "Open pages and read values from the live DOM" },
+            { term: "chrome.storage and alarms", text: "Saved queues, settings and progress" },
+            { term: "Airtable REST API", text: "Load records from a view and update result columns" },
+            { term: "Plain JavaScript, HTML and CSS", text: "No libraries, no bundler" },
           ],
         },
       ],
