@@ -1,0 +1,37 @@
+/* =========================================================
+   Phone and tablet pass. Loaded last, so it can refine anything above.
+   ========================================================= */
+
+/* no grey flash on tap; the mint focus outline still shows for keyboards */
+a, button, summary { -webkit-tap-highlight-color: transparent; }
+
+@media (max-width: 1023px) {
+  /* room for the sticky glass bar when jumping to a section */
+  html { scroll-padding-top: 72px; }
+  .pv-main { padding-inline: clamp(1.25rem, 5vw, 2rem); }
+  .pv-sec { padding-block: clamp(3.5rem, 11vw, 5rem); }
+
+  /* touch targets at least 40px tall */
+  .pv-mail__copy { min-height: 40px; padding-inline: 1rem; }
+  .tl__toggle { min-height: 40px; }
+  .pv-anchor { min-width: 36px; min-height: 36px; }
+
+  .pv-foot { padding-bottom: calc(3rem + env(safe-area-inset-bottom)); }
+}
+
+/* ---------- Hero on phones ---------- */
+@container (max-width: 600px) {
+  .hc__tagline { max-width: 22ch; font-size: clamp(1.4rem, 6.4cqi, 1.7rem); }
+  .hc__right { margin-top: 1.75rem; }
+  .hc__meta { gap: 1.25rem; }
+  .hc__sub { font-size: var(--fs-base); }
+  .pv-hero .hx__stats strong { font-size: 1.6rem; }
+}
+
+/* ---------- Wide code blocks: fade the right edge so it reads as scrollable ---------- */
+@container (max-width: 600px) {
+  .code--lines pre {
+    -webkit-mask-image: linear-gradient(90deg, #000 88%, transparent);
+            mask-image: linear-gradient(90deg, #000 88%, transparent);
+  }
+}

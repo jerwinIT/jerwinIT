@@ -1,4 +1,5 @@
 import SvgSprites from "@/components/SvgSprites";
+import Loader from "@/components/Loader";
 import Sidebar from "@/components/Sidebar";
 import Hero from "@/components/sections/Hero";
 import WhyHireMe from "@/components/sections/WhyHireMe";
@@ -15,6 +16,7 @@ export default function Home() {
   return (
     <>
       <SvgSprites />
+      <Loader />
 
       <a className="skip-link" href="#main">
         Skip to content
