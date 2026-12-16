@@ -4,6 +4,8 @@ import { Bricolage_Grotesque, JetBrains_Mono } from "next/font/google";
 import "./styles.css";
 import "./layout.css";
 import "./nav.css";
+import "./intro.css";
+import "./mobile.css";
 
 // styles.css builds --font and --mono from these two variables.
 const bricolage = Bricolage_Grotesque({
@@ -39,12 +41,15 @@ export const viewport: Viewport = {
   themeColor: "#0A0E14",
 };
 
+const introScript = `(function(){var c=document.documentElement.classList;c.add("js");try{if(!sessionStorage.getItem("jlp-intro"))c.add("ld-on")}catch(e){}})();`;
+
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
-    // the inline script adds "js" before React hydrates, as on the static site
     <html lang="en" className={`${bricolage.variable} ${jetbrains.variable}`} suppressHydrationWarning>
       <head>
-        <script dangerouslySetInnerHTML={{ __html: 'document.documentElement.classList.add("js");' }} />
+        {/* "js" before React hydrates, as on the static site; "ld-on" shows the intro
+            loader on the first visit of a browser session (components/Loader.tsx) */}
+        <script dangerouslySetInnerHTML={{ __html: introScript }} />
       </head>
       <body className="pv np">{children}</body>
     </html>

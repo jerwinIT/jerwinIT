@@ -1,6 +1,6 @@
 "use client";
 
-import { useRef } from "react";
+import { useRef, type CSSProperties } from "react";
 import { navIdleHint, sections, site } from "@/data/site";
 import { goToSection, pad2 } from "@/lib/dom";
 import { useScrollSpy } from "@/hooks/useScrollSpy";
@@ -109,6 +109,8 @@ export default function Sidebar() {
           ref={drawerRef}
           onClick={(e) => {
             if ((e.target as Element).closest(".pv-nav a")) setOpen(false, { returnFocus: false });
+            // a tap on the empty glass around the links closes the menu
+            else if (open && !(e.target as Element).closest("a, button")) setOpen(false);
           }}
         >
           <nav className="pv-nav" aria-label="Sections">
@@ -128,7 +130,7 @@ export default function Sidebar() {
               }}
             >
               {sections.map((s, i) => (
-                <li key={s.id}>
+                <li key={s.id} style={{ "--i": i + 1 } as CSSProperties}>
                   <a
                     href={`#${s.id}`}
                     data-label={s.label}

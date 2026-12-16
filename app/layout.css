@@ -413,9 +413,12 @@
 /* ---------- Small screens: sticky top bar + drawer ---------- */
 @media (max-width: 1023px) {
   html { scroll-padding-top: 64px; }
+  /* glass top bar: the page shows through, blurred */
   .pv-top {
     position: sticky; top: 0; z-index: 30; height: 56px;
-    padding: 0 .75rem 0 1.25rem; background: var(--ink); border-bottom: 1px solid var(--line);
+    padding: 0 .75rem 0 1.25rem; border-bottom: 1px solid var(--line);
+    background: rgb(var(--ink-rgb) / .72);
+    -webkit-backdrop-filter: blur(16px) saturate(150%); backdrop-filter: blur(16px) saturate(150%);
   }
   .pv-top__where {
     display: flex; align-items: baseline; margin-left: auto; min-width: 0;
@@ -438,24 +441,59 @@
   .pv-menu[aria-expanded="true"] .pv-menu__bars i:first-child { top: 4.25px; transform: rotate(45deg); }
   .pv-menu[aria-expanded="true"] .pv-menu__bars i:last-child { top: 4.25px; transform: rotate(-45deg); }
 
-  /* the drawer opens under the top bar, so the Close button stays in reach */
+  /* The menu is a full-screen glass panel under the top bar, so the Close
+     button stays in reach. The page stays visible behind it, tinted and blurred. */
   .pv-drawer {
-    position: fixed; z-index: 50; top: 56px; right: 0; bottom: 0; flex: none;
-    width: min(340px, 88vw); padding: 1.5rem 1.25rem 1.25rem; overflow-y: auto;
-    background: #111827; border-left: 1px solid var(--line);
-    transform: translateX(100%); visibility: hidden;
-    transition: transform .3s var(--ease), visibility 0s linear .3s;
+    position: fixed; z-index: 50; inset: 56px 0 0 0; flex: none;
+    padding: 1.5rem clamp(1.25rem, 6vw, 2.5rem) calc(1.25rem + env(safe-area-inset-bottom));
+    overflow-y: auto; overscroll-behavior: contain;
+    /* soft teal light in the corner, like the hero */
+    background:
+      radial-gradient(70% 45% at 100% 100%, rgb(var(--accent-rgb) / .16), transparent 70%),
+      rgb(var(--ink-rgb) / .58);
+    -webkit-backdrop-filter: blur(22px) saturate(160%); backdrop-filter: blur(22px) saturate(160%);
+    opacity: 0; visibility: hidden;
+    transition: opacity .3s var(--ease), visibility 0s linear .3s;
   }
-  .pv-drawer.is-open { transform: none; visibility: visible; transition: transform .3s var(--ease), visibility 0s; }
-  .pv-drawer .pv-nav a { min-height: 48px; font-size: var(--fs-base); }
-  .pv-scrim {
-    position: fixed; inset: 56px 0 0 0; z-index: 40; border: 0; padding: 0;
-    background: rgb(var(--ink-rgb) / .65); cursor: pointer;
+  .pv-drawer.is-open { opacity: 1; visibility: visible; transition: opacity .3s var(--ease), visibility 0s; }
+  .pv-drawer .pv-nav { width: min(560px, 100%); }
+  .pv-drawer .pv-social { margin-top: auto; padding-top: 1.5rem; }
+  .pv-drawer .pv-progress { margin-bottom: .75rem; }
+  /* big, editorial section names */
+  .pv-drawer .pv-nav li { border-bottom: 1px solid var(--line); }
+  .pv-drawer .pv-nav a {
+    min-height: clamp(54px, 8.2vh, 66px); gap: 1rem; padding-left: 1.1rem;
+    color: rgb(var(--text-rgb) / .62);
+    font-size: clamp(1.45rem, 6.4vw, 2rem); font-weight: 600; letter-spacing: -0.03em; line-height: 1.1;
   }
+  .pv-drawer .pv-nav a::before { height: 1.2em; }
+  .pv-drawer .pv-nav__num { align-self: center; min-width: 1.6rem; font-size: .72rem; letter-spacing: 0; }
+  .pv-drawer .pv-nav a[aria-current] { color: var(--text); }
+  .pv-drawer .pv-nav a:active { color: var(--mint); }
+  .pv-drawer .pv-social { width: min(560px, 100%); border-top: 0; }
+  /* links arrive one after another */
+  .pv-drawer .pv-nav li, .pv-drawer .pv-progress, .pv-drawer .pv-social {
+    opacity: 0; translate: 0 14px;
+    transition: opacity .35s var(--ease), translate .45s var(--ease);
+  }
+  .pv-drawer.is-open .pv-nav li, .pv-drawer.is-open .pv-progress, .pv-drawer.is-open .pv-social {
+    opacity: 1; translate: none;
+    transition-delay: calc(60ms + var(--i, 0) * 40ms);
+  }
+  .pv-drawer.is-open .pv-social { --i: 8; }
+  /* the panel itself closes on a tap outside the links */
+  .pv-scrim { display: none; }
   .pv-profile { margin-top: 1.5rem; }
 }
+@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  @media (max-width: 1023px) {
+    .pv-top { background: var(--ink); }
+    .pv-drawer { background: rgb(var(--ink-rgb) / .96); }
+  }
+}
 @media (max-width: 1023px) and (prefers-reduced-motion: reduce) {
-  .pv-drawer, .pv-drawer.is-open { transition: none; }
+  .pv-drawer, .pv-drawer.is-open,
+  .pv-drawer .pv-nav li, .pv-drawer .pv-progress, .pv-drawer .pv-social { transition: none; translate: none; }
 }
 @media (max-width: 360px) {
   .pv-top__label { display: none; }
