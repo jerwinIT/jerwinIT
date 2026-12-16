@@ -147,9 +147,15 @@ body.np .np-portrait img {
   -webkit-mask-image: linear-gradient(to bottom, #000 80%, transparent); mask-image: linear-gradient(to bottom, #000 80%, transparent);
 }
 
-/* the logo is in the hero now, so the margin index starts with the section numbers */
+/* the logo heads the margin index, above the section numbers */
 @media (min-width: 1024px) {
-  body.np .pv-top { display: none; }
+  body.np .pv-top { flex: none; width: 100%; justify-content: center; }
+  body.np .pv-brand {
+    display: grid; place-items: center; padding: .4rem; border-radius: 10px;
+    transition: background-color .2s;
+  }
+  body.np .pv-brand:hover { background: rgb(var(--accent-rgb) / .08); }
+  body.np .pv-brand:focus-visible { outline: 2px solid var(--teal); outline-offset: 2px; }
 }
 
 /* picture only: no frame, background, border or dots */
