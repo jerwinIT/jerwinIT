@@ -1,13 +1,25 @@
 # Portfolio (Next.js)
 
-Next.js port of the static site in the original static `portfolio/` site. Same markup, CSS and behaviour; builds to plain static files.
+Next.js port of the static site in the original static `portfolio/` site. Same markup, CSS and behaviour. The page is prerendered; the contact form posts to `app/api/contact/route.ts`, which sends mail through Resend.
 
 ```bash
 npm install
 npm run dev      # http://localhost:3000
-npm run build    # static export in out/
+npm run build    # production build (.next/)
 npm run lint
 ```
+
+## Contact form email (Resend)
+
+Create `.env.local` (git-ignored) and add the same variables in Vercel → Project → Settings → Environment Variables:
+
+```bash
+RESEND_API_KEY=re_...
+CONTACT_TO_EMAIL=you@example.com                  # optional, defaults to site.email
+CONTACT_FROM_EMAIL="Portfolio <hello@yourdomain>" # optional, needs a domain verified in Resend
+```
+
+Without `CONTACT_FROM_EMAIL` it sends from `onboarding@resend.dev`, which Resend only delivers to the email you signed up to Resend with. Replies go straight to the visitor (`reply_to`).
 
 ## Where things live
 

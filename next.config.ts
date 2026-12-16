@@ -1,8 +1,8 @@
 import type { NextConfig } from "next";
 
 const nextConfig: NextConfig = {
-  // Build to plain static files in out/ (no server needed).
-  output: "export",
+  // The page is still prerendered to static HTML; /api/contact runs as a
+  // serverless function (it sends the contact form through Resend).
 };
 
 export default nextConfig;
