@@ -10,6 +10,8 @@ export type Role = {
   /** the number counts up from 0 when the timeline line reaches the role */
   stat: { value: number; suffix?: string; label: string };
   points: string[];
+  /** optional photo shown under the points */
+  photo?: { src: string; alt: string; caption: string };
 };
 
 export const roles: Role[] = [
@@ -40,6 +42,11 @@ export const roles: Role[] = [
       "Found a high-severity vulnerability with OWASP ZAP before it reached production.",
       "Proposed an AI chatbot that was added to the project's roadmap.",
     ],
+    photo: {
+      src: "/assets/caist-team.webp",
+      alt: "The CAIST internship team, about sixteen people, standing in front of the Action Center video wall.",
+      caption: "With the CAIST team at the Action Center, Batangas State University.",
+    },
   },
   {
     company: "Tech Executive Labs I.T. Solutions",

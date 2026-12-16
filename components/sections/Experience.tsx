@@ -67,6 +67,13 @@ function TimelineRole({ role, n }: { role: Role; n: number }) {
                 <li key={p}>{p}</li>
               ))}
             </ul>
+            {role.photo && (
+              <figure className="tl__photo">
+                {/* eslint-disable-next-line @next/next/no-img-element -- static export, no image optimizer */}
+                <img src={role.photo.src} alt={role.photo.alt} loading="lazy" decoding="async" />
+                <figcaption>{role.photo.caption}</figcaption>
+              </figure>
+            )}
           </div>
         </div>
       </div>

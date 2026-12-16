@@ -2197,6 +2197,23 @@ html:not(.js) .inspector__foot {
   font-size: var(--fs-sm);
   line-height: 1.6;
 }
+.tl__photo {
+  margin-top: 1rem;
+}
+.tl__photo img {
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 16 / 9;
+  object-fit: cover;
+  border-radius: 10px;
+  box-shadow: inset 0 0 0 1px var(--line-2);
+}
+.tl__photo figcaption {
+  margin-top: 0.45rem;
+  color: var(--muted);
+  font-size: var(--fs-xs);
+}
 .tl__points li::before {
   content: "";
   position: absolute;
