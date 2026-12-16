@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, useState, type CSSProperties } from "react";
+import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { sections } from "@/data/site";
 
 /* How long the intro stays up at the least, and at the most. */
@@ -9,39 +9,107 @@ const MAX_MS = 5000;
 /* How long the exit (wireframe fades, hero settles in) takes. */
 const EXIT_MS = 800;
 
-/* ---------- Wireframe of the hero, drawn while the "build" runs ----------
-   Each block is [x, y, w, h, kind]. Positions are in viewport units, so the
-   wireframe lines up roughly with the real hero it turns into. A block is
-   drawn once the scan line (at y = progress) passes its top edge.
-   kind: t = text line, b = box, a = accent (buttons, numbers), r = rule */
-type Block = [x: number, y: number, w: number, h: number, kind: "t" | "b" | "a" | "r"];
+/* ---------- Wireframe of the page, drawn while the "build" runs ----------
+   Measured from the real layout behind the loader (the sidebar, top bar and
+   hero are already laid out, only hidden), so the wireframe matches it at
+   any screen size and turns into it exactly. Each mark is a selector and how
+   to draw what it matches. A block is drawn once the scan line (at y =
+   progress) passes its top edge.
+   kind: t = text line, b = box, a = accent (buttons, numbers), r = rule
+   how: box (the element's box, the default), lines (one bar per line of
+   text), top (a rule along its top edge) */
+type Kind = "t" | "b" | "a" | "r";
+type Mark = [sel: string, kind: Kind, how?: "box" | "lines" | "top"];
 
-const desk: Block[] = [
-  // margin index: seven section names, then the icon links
-  ...sections.map((_, i): Block => [1.4, 38 + i * 3.3, i === 0 ? 7 : 5 + ((i * 3) % 4), 0.8, "t"]),
-  [1.4, 88, 1.6, 2.6, "b"], [4, 88, 1.6, 2.6, "b"], [6.6, 88, 1.6, 2.6, "b"],
-  [89, 2.4, 8, 4.2, "b"], // search button
-  [20, 7, 60, 15, "b"], // the big name
-  [37, 21, 26, 57, "b"], // portrait
-  [13, 51, 22, 2.8, "t"], [13, 55.5, 24, 2.8, "t"], [13, 60, 17, 2.8, "t"],
-  [13, 67, 8.5, 4.8, "a"], [22.5, 67, 6.5, 4.8, "b"],
-  [64, 53, 9, 3.6, "b"], [75, 53, 11, 3.6, "b"],
-  [64, 60, 23, 1.2, "t"], [64, 63.5, 22, 1.2, "t"], [64, 67, 16, 1.2, "t"],
-  [13, 80, 74, 0.15, "r"],
-  [13, 83, 4, 4.5, "a"], [38, 83, 5, 4.5, "a"], [63, 83, 3, 4.5, "a"],
-  [13, 89.5, 17, 1.2, "t"], [38, 89.5, 15, 1.2, "t"], [63, 89.5, 18, 1.2, "t"],
+const marks: Mark[] = [
+  // sidebar (desktop) or top bar (phone)
+  [".pv-brand", "b"],
+  [".pv-top__where", "t", "lines"],
+  [".pv-menu", "b"],
+  [".pv-progress__count", "t", "lines"],
+  [".pv-progress__track", "r"],
+  [".pv-nav li a", "t", "lines"],
+  [".pv-hint span", "t", "lines"],
+  [".pv-social a", "b"],
+  [".np-k", "b"], // search button
+  // hero
+  [".hc__name", "b"],
+  [".hc__portrait", "b"],
+  [".hc__tagline", "t", "lines"],
+  [".hx__actions .btn:not(.btn--quiet)", "a"],
+  [".hx__actions .btn--quiet", "b"],
+  [".hc__meta dt", "t", "lines"],
+  [".hc__meta dd", "t", "lines"],
+  [".hc__sub", "t", "lines"],
+  [".pv-hero .hx__stats", "r", "top"],
+  [".hx__stats strong", "a", "lines"],
+  [".hx__stats span", "t", "lines"],
 ];
 
-const phone: Block[] = [
-  [0, 6.9, 100, 0.12, "r"], // top bar border
-  [5, 2.3, 12, 2.6, "b"], [44, 3, 24, 1.1, "t"], [74, 1.5, 21, 4, "b"],
-  [6, 10, 88, 6.5, "b"], // name
-  [18, 17.5, 64, 32, "b"], // portrait
-  [6, 53, 62, 2.6, "t"], [6, 57, 70, 2.6, "t"], [6, 61, 56, 2.6, "t"], [6, 65, 40, 2.6, "t"],
-  [6, 71, 42, 5.4, "a"], [52, 71, 42, 5.4, "b"],
-  [6, 80, 40, 3.4, "b"], [52, 80, 40, 3.4, "b"],
-  [6, 87, 88, 1.2, "t"], [6, 90, 70, 1.2, "t"],
-];
+type Block = { x: number; y: number; w: number; h: number; k: Kind };
+
+/* The loader holds some parts of the page lowered (translate) so they can
+   settle in on exit: measure them where they will end up. */
+const lift = (el: Element) => {
+  let dx = 0;
+  let dy = 0;
+  for (let n: Element | null = el; n && n !== document.body; n = n.parentElement) {
+    const t = getComputedStyle(n).translate;
+    if (t && t !== "none") {
+      const [x = "0", y = "0"] = t.split(" ");
+      dx += parseFloat(x) || 0;
+      dy += parseFloat(y) || 0;
+    }
+  }
+  return [dx, dy];
+};
+
+/* One rect per line of text: the inline boxes of a line, joined. */
+const lineRects = (el: Element) => {
+  const range = document.createRange();
+  range.selectNodeContents(el);
+  const rects = [...range.getClientRects()].filter((r) => r.width > 1 && r.height > 1).sort((a, b) => a.top - b.top);
+  const lines: { l: number; t: number; r: number; b: number }[] = [];
+  for (const r of rects) {
+    const last = lines[lines.length - 1];
+    const mid = r.top + r.height / 2;
+    if (last && mid > last.t && mid < last.b) {
+      last.l = Math.min(last.l, r.left);
+      last.r = Math.max(last.r, r.right);
+    } else lines.push({ l: r.left, t: r.top, r: r.right, b: r.bottom });
+  }
+  return lines;
+};
+
+function measure(): Block[] {
+  const vw = innerWidth;
+  const vh = innerHeight;
+  const out: Block[] = [];
+  const add = (x: number, y: number, w: number, h: number, k: Kind) => {
+    if (w < 2 || y > vh || y + h < 0 || x > vw || x + w < 0) return;
+    out.push({ x, y, w, h, k });
+  };
+  for (const [sel, k, how = "box"] of marks) {
+    for (const el of document.querySelectorAll(sel)) {
+      if (el.closest(".ld")) continue;
+      // skip what is not on screen: the closed drawer, hidden labels
+      if (el.checkVisibility && !el.checkVisibility({ visibilityProperty: true })) continue;
+      const [dx, dy] = lift(el);
+      if (how === "lines") {
+        for (const r of lineRects(el)) {
+          // a text bar is a little shorter than its line, centred on it
+          const h = (r.b - r.t) * 0.62;
+          add(r.l - dx, r.t - dy + (r.b - r.t - h) / 2, r.r - r.l, h, k);
+        }
+      } else {
+        const r = el.getBoundingClientRect();
+        if (how === "top") add(r.left - dx, r.top - dy, r.width, 1, k);
+        else add(r.left - dx, r.top - dy, r.width, r.height, k);
+      }
+    }
+  }
+  return out;
+}
 
 /* ---------- Build log: real parts of the site, in the order they load ---------- */
 type Step = { at: number; name: string; detail: string };
@@ -54,19 +122,6 @@ const steps: Step[] = [
     detail: s.hint,
   })),
 ];
-
-const wire = (blocks: Block[], cls: string) => (
-  <div className={`ldw ${cls}`}>
-    {blocks.map(([x, y, w, h, k], i) => (
-      <i
-        key={i}
-        className={`ldw__b ldw__b--${k}`}
-        data-y={y}
-        style={{ "--x": x, "--y": y, "--w": w, "--h": h } as CSSProperties}
-      ></i>
-    ))}
-  </div>
-);
 
 /**
  * Intro loader: the site "builds" itself. A wireframe of the hero draws in
@@ -84,6 +139,16 @@ export default function Loader() {
   const [step, setStep] = useState(-1); // index of the last step that started
   const [ready, setReady] = useState(false);
   const [gone, setGone] = useState(false);
+  const [blocks, setBlocks] = useState<Block[]>([]);
+  const progressRef = useRef(0);
+
+  // after a re-measure (resize, late font swap), redraw what the scan has passed
+  useLayoutEffect(() => {
+    const root = rootRef.current;
+    if (!root) return;
+    for (const b of root.getElementsByClassName("ldw__b") as HTMLCollectionOf<HTMLElement>)
+      if (progressRef.current >= Number(b.dataset.y)) b.classList.add("is-on");
+  }, [blocks]);
 
   useEffect(() => {
     const html = document.documentElement;
@@ -96,7 +161,16 @@ export default function Loader() {
     const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
     const minMs = reduce ? 400 : MIN_MS;
     const start = performance.now();
-    const blocks = [...root.querySelectorAll<HTMLElement>(".ldw__b")];
+    // live: the wireframe is measured from the page now, and again if the layout changes
+    const blocks = root.getElementsByClassName("ldw__b") as HTMLCollectionOf<HTMLElement>;
+    setBlocks(measure());
+    let measureRaf = 0;
+    const remeasure = () => {
+      cancelAnimationFrame(measureRaf);
+      measureRaf = requestAnimationFrame(() => setBlocks(measure()));
+    };
+    addEventListener("resize", remeasure);
+    document.fonts?.ready.then(remeasure);
     let loaded = document.readyState === "complete";
     let shown = 0;
     let lastStep = -1;
@@ -112,6 +186,7 @@ export default function Loader() {
     else addEventListener("load", onLoad, { once: true });
 
     const paint = (n: number, t: number) => {
+      progressRef.current = n;
       root.style.setProperty("--ld-p", (n / 100).toFixed(4));
       if (countRef.current) countRef.current.textContent = String(Math.floor(n)).padStart(3, "0");
       if (timeRef.current) timeRef.current.textContent = (t / 1000).toFixed(2) + "s";
@@ -169,6 +244,8 @@ export default function Loader() {
 
     return () => {
       cancelAnimationFrame(raf);
+      cancelAnimationFrame(measureRaf);
+      removeEventListener("resize", remeasure);
       clearTimeout(exitTimer);
       clearTimeout(safety);
       removeEventListener("load", onLoad);
@@ -184,8 +261,16 @@ export default function Loader() {
 
   return (
     <div className="ld" ref={rootRef} aria-hidden="true">
-      {wire(desk, "ldw--desk")}
-      {wire(phone, "ldw--phone")}
+      <div className="ldw">
+        {blocks.map((b, i) => (
+          <i
+            key={i}
+            className={`ldw__b ldw__b--${b.k}`}
+            data-y={((b.y / innerHeight) * 100).toFixed(2)}
+            style={{ left: b.x, top: b.y, width: b.w, height: b.h }}
+          ></i>
+        ))}
+      </div>
       <span className="ld__scan"></span>
 
       <div className="ld__console">
