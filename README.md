@@ -1,12 +1,12 @@
 <a href="https://my-profile-app-eta.vercel.app">
-  <picture>
-    <source media="(prefers-color-scheme: dark)" srcset=".github/readme/header-dark.svg" />
-    <source media="(prefers-color-scheme: light)" srcset=".github/readme/header-light.svg" />
-    <img src=".github/readme/header-light.svg" width="100%" alt="Jerwin Louise Peria, full-stack developer, web apps and automation. I build intelligent software that transforms how businesses work. Available for full-time or remote work." />
-  </picture>
+  <img src=".github/readme/hero.svg" width="100%" alt="JLP logo, Jerwin Louise Peria" />
 </a>
 
-Web applications, AI integrations and workflow automation that cut repetitive work, with end-to-end, API and security tests before anything ships.
+### Full-stack developer · web apps & automation
+
+I build intelligent software that transforms how businesses work: web applications, AI integrations and workflow automation, with end-to-end, API and security tests before anything ships.
+
+Batangas, Philippines · Available for full-time or remote work
 
 **Now** — IT / SEO Specialist at SerpNames, building internal tools with AI-assisted development.<br />
 **Building** — a Personal Work Assistant that turns tasks, calendar and tickets into one morning briefing.<br />
