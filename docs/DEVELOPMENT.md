@@ -19,3 +19,7 @@ npm run lint
 - `public/assets/` – images, favicon and resume.
 
 The LinkedIn link in `data/site.ts` is still a placeholder.
+
+## README hero
+
+The profile README hero, `.github/readme/hero.svg`, is made from `public/assets/jlp-logo.png`. After replacing the logo, run `python .github/readme/build.py` (needs `pip install pillow`).
