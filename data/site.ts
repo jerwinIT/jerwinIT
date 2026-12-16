@@ -32,7 +32,7 @@ export type Section = {
 export const sections: Section[] = [
   { id: "top", label: "Overview", hint: "Headline and key numbers" },
   { id: "why", label: "Why hire me", hint: "Four strengths, with examples" },
-  { id: "projects", label: "Projects", hint: "3 builds, CAIST portal featured" },
+  { id: "projects", label: "Projects", hint: "AssetFlow, full-stack asset tracker" },
   { id: "experience", label: "Experience", hint: "3 roles since 2025" },
   { id: "build", label: "How I build", hint: "6 steps, with code examples" },
   { id: "skills", label: "Skills", hint: "Tools, education and certificates" },

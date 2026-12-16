@@ -43,7 +43,7 @@ function Section({ section }: { section: CaseSection }) {
               <ProjectScreen key={s} id={s} />
             ))}
           </div>
-          <p className="pm-note">{section.note}</p>
+          {section.note && <p className="pm-note">{section.note}</p>}
         </section>
       );
     case "workflow":
@@ -70,6 +70,16 @@ function CaseStudy({ project }: { project: Project }) {
       <div className="pm-intro">
         <h2 id="pm-title">{project.title}</h2>
         <p className="pm-intro__pitch">{c.pitch}</p>
+        {project.links && (
+          <p className="plinks pm-intro__links">
+            {project.links.map((l) => (
+              <a key={l.href} href={l.href} target="_blank" rel="noopener noreferrer">
+                {l.label}
+                <span aria-hidden="true"> ↗</span>
+              </a>
+            ))}
+          </p>
+        )}
       </div>
       <ProjectScreen id={c.hero} hero />
       <div className="pm-cols">
@@ -129,7 +139,7 @@ export default function ProjectModal() {
 
   const go = async (step: number) => {
     const body = bodyRef.current;
-    if (busy.current || !body) return;
+    if (busy.current || !body || total < 2) return;
     busy.current = true;
     body.style.setProperty("--dir", String(step));
     body.classList.add("is-leaving");
@@ -211,7 +221,7 @@ export default function ProjectModal() {
             {index !== null && <CaseStudy project={projects[index]} />}
           </div>
         </div>
-        <footer className="pm__foot">
+        <footer className="pm__foot" hidden={total < 2}>
           <button
             className="pm__nav"
             type="button"
