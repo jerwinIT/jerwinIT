@@ -7,7 +7,6 @@ import { pad2 } from "@/lib/dom";
 import { openProject } from "@/lib/projectModal";
 import { useProjectPeek } from "@/hooks/useProjectPeek";
 import SectionAnchor from "@/components/SectionAnchor";
-import ArchDiagram from "@/components/ArchDiagram";
 import ProjectScreen from "@/components/ProjectScreens";
 
 export default function Projects() {
@@ -38,6 +37,16 @@ export default function Projects() {
               <h3>{p.title}</h3>
               <p>{p.summary}</p>
               <p className="plist__meta">{p.meta}</p>
+              {p.links && (
+                <p className="plinks">
+                  {p.links.map((l) => (
+                    <a key={l.href} href={l.href} target="_blank" rel="noopener noreferrer">
+                      {l.label}
+                      <span aria-hidden="true"> ↗</span>
+                    </a>
+                  ))}
+                </p>
+              )}
               <dl className="pfr">
                 <div>
                   <dt>Problem</dt>
@@ -62,7 +71,7 @@ export default function Projects() {
             >
               View details<span className="visually-hidden">: {p.title}</span>
             </button>
-            {p.feature && <ArchDiagram titleId="arch-t1" />}
+            {p.feature && <ProjectScreen id={p.caseStudy.hero} />}
           </li>
         ))}
       </ol>

@@ -773,3 +773,22 @@ kbd {
 /* tablets get the same compact rows as phones */
 .is-accordion .pv-node { flex-direction: row; align-items: center; grid-column: auto; grid-row: auto; }
 .is-accordion .pv-node--branch { margin-left: 2.25rem; width: calc(100% - 2.25rem); }
+
+/* ---------- Projects: real screenshots and links ---------- */
+.screen__img { display: block; width: 100%; height: auto; background: var(--raised); }
+.plist__item--feature > .screen { grid-column: 2; margin-top: .75rem; }
+.plist-peek .screen__img { max-height: 240px; object-fit: cover; object-position: top; }
+.pm__foot[hidden] { display: none; }
+.plinks { display: flex; flex-wrap: wrap; gap: .5rem; margin-top: .9rem; }
+.plinks a {
+  display: inline-flex; align-items: center; padding: .4rem .8rem; border-radius: 999px;
+  border: 1px solid var(--line-2); color: var(--text); font-size: var(--fs-xs); text-decoration: none;
+  transition: border-color .2s var(--ease), color .2s var(--ease);
+}
+.plinks a:hover { border-color: var(--teal); color: var(--teal); }
+.plinks a:focus-visible { outline: 2px solid var(--teal); outline-offset: 2px; }
+.pm-intro__links { margin-top: 1.1rem; }
+.arch .arch__note { fill: var(--muted); font-size: 10px; }
+@container (max-width: 600px) {
+  .plist__item--feature > .screen { grid-column: 1 / -1; }
+}
