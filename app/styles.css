@@ -1547,6 +1547,95 @@ html:not(.js) .inspector__foot {
   color: var(--muted);
 }
 
+/* Toolkit: one row per tool, text beside its screenshot.
+   Tall side-panel shots are cropped from the top and fade out. */
+.pm-tools {
+  display: grid;
+  border-top: 1px solid var(--line);
+}
+.pm-tool {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.35fr);
+  gap: 2rem;
+  align-items: start;
+  padding: 1.75rem 0;
+  border-bottom: 1px solid var(--line);
+}
+.pm-tool--tall {
+  grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr);
+}
+.pm-tool__meta {
+  display: flex;
+  gap: 0.6rem;
+  color: var(--muted);
+  font: 500 0.7rem/1 var(--mono);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+.pm-tool__meta span {
+  color: var(--teal);
+}
+.pm-tool h4 {
+  margin-top: 0.6rem;
+  font-size: 1.125rem;
+  font-weight: 600;
+  letter-spacing: -0.015em;
+}
+.pm-tool__text > p:not(.pm-tool__meta) {
+  margin-top: 0.4rem;
+  color: var(--muted);
+  font-size: var(--fs-sm);
+  line-height: 1.6;
+}
+.pm-tool ul {
+  display: grid;
+  gap: 0.4rem;
+  margin-top: 0.9rem;
+  font-size: var(--fs-sm);
+}
+.pm-tool ul li {
+  position: relative;
+  padding-left: 1rem;
+}
+.pm-tool ul li::before {
+  content: "";
+  position: absolute;
+  top: 0.6em;
+  left: 0;
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  background: var(--teal);
+}
+.pm-tool__full {
+  display: inline-block;
+  margin-top: 1rem;
+  color: var(--mint);
+  font-size: var(--fs-xs);
+  text-decoration: underline;
+  text-decoration-color: rgb(var(--accent-rgb) / 0.4);
+  text-underline-offset: 3px;
+}
+.pm-tool__full:hover {
+  text-decoration-color: var(--mint);
+}
+.pm-tool--tall .screen {
+  position: relative;
+}
+.pm-tool--tall .screen__img {
+  max-height: 440px;
+  object-fit: cover;
+  object-position: top;
+}
+.pm-tool--tall .screen::after {
+  content: "";
+  position: absolute;
+  inset: auto 0 0;
+  height: 72px;
+  background: linear-gradient(transparent, var(--canvas));
+  pointer-events: none;
+}
+
 /* ---- Concept screens ---- */
 .screen {
   border-radius: 12px;
@@ -1911,6 +2000,11 @@ html:not(.js) .inspector__foot {
   .pm-shots,
   .pm-stack {
     grid-template-columns: 1fr;
+  }
+  .pm-tool,
+  .pm-tool--tall {
+    grid-template-columns: 1fr;
+    gap: 1.25rem;
   }
   .pm-flow {
     grid-auto-flow: row;

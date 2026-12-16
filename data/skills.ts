@@ -24,7 +24,7 @@ export const skillProof: Record<string, [string, string]> = {
   Playwright: ["CAIST", "Wrote 40+ end-to-end tests"],
   Pytest: ["CAIST", "Wrote 5 API tests"],
   "OWASP ZAP": ["CAIST", "Security testing that caught a high-severity vulnerability before launch"],
-  "Chrome extensions": ["SerpNames", "Part of four internal tools built with AI-assisted development"],
+  "Chrome extensions": ["SerpNames", "Part of five internal tools built with AI-assisted development"],
   n8n: ["In development", "Scheduled workflows in the Personal Work Assistant"],
   "LLM APIs": ["In development", "Morning briefing summaries in the Personal Work Assistant"],
 };

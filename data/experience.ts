@@ -19,10 +19,10 @@ export const roles: Role[] = [
     to: "present",
     type: "Full-time, remote",
     role: "IT / SEO Specialist",
-    stat: { value: 4, label: "internal tools built with AI-assisted development" },
+    stat: { value: 5, label: "internal tools built with AI-assisted development" },
     points: [
       "Helped build an archive recovery app that automated a manual workflow.",
-      "Built four internal tools, including Chrome extensions, with AI-assisted development.",
+      "Built five internal tools, including Chrome extensions, with AI-assisted development.",
       "Audit domain inventories by reconciling registrar records with Airtable and marketplace listings.",
       "Run SEO research in Ahrefs, handle technical support, and lead link-building operations.",
     ],

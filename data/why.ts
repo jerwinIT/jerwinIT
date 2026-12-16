@@ -11,7 +11,7 @@ export const whyItems: WhyItem[] = [
   {
     area: "AI & Automation",
     title: "I turn ideas into working tools.",
-    text: "At SerpNames, I developed four internal productivity tools, including Chrome extensions, using AI-assisted development. I transformed ideas into practical solutions that automate manual tasks and improve business workflows.",
+    text: "At SerpNames, I developed five internal productivity tools, including Chrome extensions, using AI-assisted development. I transformed ideas into practical solutions that automate manual tasks and improve business workflows.",
   },
   {
     area: "Software Engineering",
