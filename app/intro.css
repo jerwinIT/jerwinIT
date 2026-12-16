@@ -1,6 +1,6 @@
 /* =========================================================
    Intro loader (components/Loader.tsx): the site "builds" itself.
-   A wireframe of the hero draws in as a teal scan line passes, while a
+   A wireframe of the page (measured from its real layout) draws in as a teal scan line passes, while a
    build console logs each section and fills a progress bar.
    Shown only when the inline script in layout.tsx sets "ld-on" on <html>:
    first visit of a browser session, with JavaScript. Without JS it never
@@ -22,15 +22,9 @@ html.ld-on:not(.ld-out) { overflow: hidden; }
 
 /* ---------- Wireframe ---------- */
 .ldw { position: absolute; inset: 0; pointer-events: none; }
-.ldw--phone { display: none; }
-@media (max-width: 1023px) {
-  .ldw--desk { display: none; }
-  .ldw--phone { display: block; }
-}
+/* blocks are placed in px by Loader.tsx, measured from the real page */
 .ldw__b {
   position: absolute;
-  left: calc(var(--x) * 1vw); top: calc(var(--y) * 1dvh);
-  width: calc(var(--w) * 1vw); height: max(1px, calc(var(--h) * 1dvh));
   --rd: 10px;
   border-radius: var(--rd);
   box-shadow: inset 0 0 0 1px rgb(var(--text-rgb) / .1);
@@ -40,7 +34,7 @@ html.ld-on:not(.ld-out) { overflow: hidden; }
 }
 .ldw__b.is-on { clip-path: inset(0 0 0 0 round var(--rd)); }
 /* text lines: solid, rounded bars */
-.ldw__b--t { --rd: 6px; box-shadow: none; background: rgb(var(--text-rgb) / .08); }
+.ldw__b--t { --rd: 4px; box-shadow: none; background: rgb(var(--text-rgb) / .08); }
 /* buttons and key numbers: teal */
 .ldw__b--a { box-shadow: inset 0 0 0 1px rgb(var(--accent-rgb) / .45); background: rgb(var(--accent-rgb) / .1); }
 /* rules */
