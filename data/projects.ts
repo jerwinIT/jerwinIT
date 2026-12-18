@@ -118,7 +118,7 @@ export const projects: Project[] = [
   {
     title: "AssetFlow",
     short: "AssetFlow",
-    tags: ["Web app", "AI", "Full stack"],
+    tags: ["Personal project", "Web app", "AI", "Full stack"],
     summary:
       "One place for an agency's domains, websites, hosting and social accounts: who owns each one, what state it's in, and what needs attention.",
     meta: "Next.js 16, Prisma, PostgreSQL, Better Auth, Claude API",
