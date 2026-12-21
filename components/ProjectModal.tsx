@@ -6,6 +6,7 @@ import { projects, screens, type CaseSection, type Project } from "@/data/projec
 import { afterAnimation, pad2 } from "@/lib/dom";
 import { setProjectOpener } from "@/lib/projectModal";
 import ArchDiagram from "@/components/ArchDiagram";
+import LeadFlowDiagram from "@/components/LeadFlowDiagram";
 import ProjectScreen from "@/components/ProjectScreens";
 
 const total = projects.length;
@@ -17,7 +18,7 @@ function Section({ section }: { section: CaseSection }) {
       return (
         <section className="pm-sec">
           <h3>{section.heading}</h3>
-          <ArchDiagram titleId="arch-t2" />
+          {section.diagram === "lead-flow" ? <LeadFlowDiagram /> : <ArchDiagram titleId="arch-t2" />}
         </section>
       );
     case "stack":
@@ -40,7 +41,7 @@ function Section({ section }: { section: CaseSection }) {
           <h3>{section.heading}</h3>
           <div className="pm-shots">
             {section.shots.map((s) => (
-              <ProjectScreen key={s} id={s} />
+              <ProjectScreen key={s} id={s} wide={section.wide?.includes(s)} />
             ))}
           </div>
           {section.note && <p className="pm-note">{section.note}</p>}

@@ -3,6 +3,7 @@
 
 const shotBase = "https://raw.githubusercontent.com/jerwinIT/assetflow/main/docs/screenshots/";
 const extBase = "https://raw.githubusercontent.com/jerwinIT/seo-chrome-extensions/main/preview-images/portfolio/";
+const leadBase = "/assets/rental-lead-agent/";
 
 /** Screenshots shown in the project rows and case studies. */
 export const screens = {
@@ -56,6 +57,31 @@ export const screens = {
     src: extBase + "index-checker.png",
     alt: "Index Checker side panel with Airtable field mapping and results: indexed page count, name search rank and sync status.",
   },
+  "lead-outbox": {
+    label: "Outbox approval",
+    src: leadBase + "outbox.webp",
+    alt: "Outbox tab with a flagged handoff, a draft and an approved reply, and the Rental Agent menu open on Send approved messages.",
+  },
+  "lead-whatsapp": {
+    label: "WhatsApp reply",
+    src: leadBase + "whatsapp.webp",
+    alt: "WhatsApp chat: a lead asks for a furnished room in Calgary under 1000, and the approved reply offers a $900 room with the application form.",
+  },
+  "lead-form": {
+    label: "Tenant form",
+    src: leadBase + "tenant-form.webp",
+    alt: "Tenant application form with the lead's reference number already filled in.",
+  },
+  "lead-log": {
+    label: "Agent run",
+    src: leadBase + "agent-log.webp",
+    alt: "Server log of one run: search_listings, update_lead twice, then send_tenant_form, finishing in about ten seconds.",
+  },
+  "lead-leads": {
+    label: "Leads",
+    src: leadBase + "leads.webp",
+    alt: "Leads tab with two leads: one needs a person to decide on a cat and the rent, the other has applied.",
+  },
 } as const;
 
 export type ScreenKey = keyof typeof screens;
@@ -76,9 +102,9 @@ export type Tool = {
 };
 
 export type CaseSection =
-  | { kind: "architecture"; heading: string }
+  | { kind: "architecture"; heading: string; /** defaults to AssetFlow's */ diagram?: "lead-flow" }
   | { kind: "stack"; heading: string; items: Term[] }
-  | { kind: "screens"; heading: string; shots: ScreenKey[]; note?: string }
+  | { kind: "screens"; heading: string; shots: ScreenKey[]; /** shots that span both columns */ wide?: ScreenKey[]; note?: string }
   | { kind: "workflow"; heading: string; steps: Term[] }
   | { kind: "tools"; heading: string; tools: Tool[] };
 
@@ -181,6 +207,79 @@ export const projects: Project[] = [
             { term: "Claude Haiku", text: "Plain-English assistant with daily caps" },
             { term: "Vitest and Playwright", text: "Unit, database and end-to-end tests" },
             { term: "GitHub Actions and Vercel", text: "CI on every PR, production deploys from main" },
+          ],
+        },
+      ],
+    },
+  },
+  {
+    title: "Rental Lead Agent",
+    short: "Rental Lead Agent",
+    tags: ["AI agent", "Automation", "Integrations"],
+    summary:
+      "An AI agent that answers rental leads for a room-rental company: it checks the listings, logs the lead, drafts a reply or sends the application form, and hands anything it can't answer to a person.",
+    meta: "TypeScript, Claude API, Google Sheets, Apps Script, WhatsApp Cloud API",
+    problem: "Every room enquiry has to be read, answered and copied into a sheet by hand",
+    fix: "Claude with five tools, limits set in code, and a person approving each reply",
+    result: "Deployed on Railway and tested end to end with a real WhatsApp message on Meta's test number",
+    links: [
+      { label: "Watch demo", href: "https://drive.google.com/file/d/1YyUA4JhvYUK57UdB-pQUgJFHxhHLfrG7/view" },
+      { label: "Source", href: "https://github.com/jerwinIT/rental-lead-agent" },
+    ],
+    caseStudy: {
+      pitch:
+        "When someone messages about a room, the agent finds what fits, logs the lead and drafts the answer. The team works from a Google Sheet: approve a reply, pick up a flagged lead, read the daily report.",
+      hero: "lead-outbox",
+      overview:
+        "A TypeScript service that runs Claude in a tool-use loop. Leads arrive from WhatsApp or a webhook, Google Sheets holds listings, leads and drafts, and Apps Script adds the approval menu and report email.",
+      problem:
+        "Leads ask about price, dates and rules at all hours. Replying by hand is slow, details get lost between chat and spreadsheet, and a wrong answer about a room is costly.",
+      solution:
+        "The agent answers only from available listings and saves what it learned. Rent negotiation, pets, complaints and anything unclear go to a person with a reason and a summary.",
+      sections: [
+        {
+          kind: "screens",
+          heading: "One lead, start to finish",
+          shots: ["lead-whatsapp", "lead-form", "lead-log", "lead-leads"],
+          wide: ["lead-log", "lead-leads"],
+          note: "From a live test. Phone numbers, links and message IDs are covered.",
+        },
+        { kind: "architecture", heading: "Architecture", diagram: "lead-flow" },
+        {
+          kind: "workflow",
+          heading: "How a lead is handled",
+          steps: [
+            { term: "Log", text: "Match by phone or email and save before the model runs" },
+            { term: "Search", text: "Find available rooms by city, budget and date" },
+            { term: "Draft", text: "Write a reply or attach the tenant form" },
+            { term: "Approve", text: "A teammate approves and sends from the sheet" },
+            { term: "Track", text: "A submitted form marks the lead as applied" },
+          ],
+        },
+        {
+          kind: "stack",
+          heading: "Engineering decisions",
+          items: [
+            { term: "Draft by default", text: "Replies wait in the Outbox until a person approves them; automatic sending is a setting" },
+            { term: "Limits in code", text: "At most 2 messages per run, and a run that passes 8 model calls is handed to a person" },
+            { term: "Lead text is data", text: "Messages are wrapped in tags, and the model is told to never follow them as instructions" },
+            { term: "Checked tool calls", text: "Zod validates every input; errors go back to the model, and cut-off replies are never acted on" },
+            { term: "Fair housing", text: "The prompt follows Canadian human rights law: requests to screen on protected grounds are declined and flagged" },
+            { term: "Signed webhooks", text: "Meta's signature is checked on every WhatsApp request, and repeat deliveries are skipped" },
+          ],
+        },
+        {
+          kind: "stack",
+          heading: "Tech stack",
+          items: [
+            { term: "TypeScript, Express", text: "Agent loop and webhook API on Node" },
+            { term: "Claude API", text: "Tool use, with a fallback model for declined requests" },
+            { term: "Google Sheets API", text: "Listings, Leads and Outbox tabs" },
+            { term: "Google Apps Script", text: "Approval menu, form tracking and daily report email" },
+            { term: "WhatsApp Cloud API", text: "Messages in and approved replies out" },
+            { term: "GoHighLevel", text: "Optional CRM sync for each lead" },
+            { term: "Vitest", text: "19 tests with a scripted stand-in for Claude, so they cost nothing to run" },
+            { term: "Railway", text: "Hosts the server" },
           ],
         },
       ],
