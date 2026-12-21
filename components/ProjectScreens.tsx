@@ -1,11 +1,20 @@
 import { screens, type ScreenKey } from "@/data/projects";
 
 /* A screenshot in a browser-style frame. `hero` adds the large
-   top-of-case-study style; the Projects hover preview renders it without. */
-export default function ProjectScreen({ id, hero = false }: { id: ScreenKey; hero?: boolean }) {
+   top-of-case-study style; the Projects hover preview renders it without.
+   `wide` spans both columns of the case study's screens grid. */
+export default function ProjectScreen({
+  id,
+  hero = false,
+  wide = false,
+}: {
+  id: ScreenKey;
+  hero?: boolean;
+  wide?: boolean;
+}) {
   const s = screens[id];
   return (
-    <figure className={hero ? "screen screen--hero screen--shot" : "screen screen--shot"}>
+    <figure className={`screen${hero ? " screen--hero" : ""}${wide ? " screen--wide" : ""} screen--shot`}>
       <div className="screen__bar">
         <i></i>
         <i></i>

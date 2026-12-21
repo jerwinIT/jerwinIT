@@ -792,3 +792,8 @@ kbd {
 @container (max-width: 600px) {
   .plist__item--feature > .screen { grid-column: 1 / -1; }
 }
+
+/* ---------- Projects: Rental Lead Agent diagram and wide shots ---------- */
+.arch--flow svg { min-width: 0; max-width: 600px; margin-inline: auto; }
+.pm-shots { align-items: start; }
+.pm-shots .screen--wide { grid-column: 1 / -1; }
